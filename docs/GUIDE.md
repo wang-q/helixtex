@@ -78,7 +78,13 @@ assert!(matches!(denom.as_ref(), N::OrdGroup { body, .. }
 | `\sqrt[3]{x}` | `Sqrt.index`、`body` | 省略方括号时 `index` 为 `None` |
 | `\dfrac{a}{b}` | `Styling.body` | 显式样式包在 `GenFrac` 外面 |
 | `\begin{pmatrix}a&b\end{pmatrix}` | `LeftRight.body` | 圆括号内是 `Array`，各行长度可不同 |
+| `\begin{array}{rl}x&=2\end{array}` | `Array.cols`、`body` | 列格式保留竖线。按 `AlignType::Align` 计列，`hskip_before_and_after` 指示两端留白 |
+| `\mbox{if $x>0$}` | `Styling.body` | 文字盒用 `Mode::Text` 和 `StyleStr::Text`，文字组中的行内公式是 `Mode::Math` 的 `OrdGroup` |
 | `\R` | `Font.body` | 展开后读到 `R`，原来的命令名要从输入取回 |
+
+`Array.body` 每一行只含实际写出的单元格。`a&` 有两个单元格，`a` 只有一个。
+`row_gaps` 依次对应各次换行。`hlines_before_row` 比行数多一项，末项存放底部的横线，
+其中 `false` 表示实线，`true` 表示虚线。每个 `AlignType::Separator` 都占一个位置，连续的竖线要分别处理。
 
 ## 定位源码和诊断
 
@@ -111,6 +117,7 @@ assert_eq!((span.start, span.end), (2, 4));
 | `x^2^3` | `Double superscript` | 按含义改成 `x^{23}` 或 `x^{2^3}` |
 | `x\limits` | `require an operator` | 将控制命令跟在 `\sum` 等运算符后 |
 | `\begin{cases}x\end{matrix}` | `Mismatched` | 结束环境名改为 `cases` |
+| `\begin{array}{c}x&y\end{array}` | `Too many columns` | 报错的 `&` 开始第二列，列格式改为 `cc` 或删去多出的单元格 |
 
 ## 每条公式的资源限制
 
@@ -120,9 +127,10 @@ assert_eq!((span.start, span.end), (2, 4));
 | 内置宏展开 | 1,000 次 | 包括宏内部调用的其他宏 |
 | 展开时新建或复制的词元 | 100,000 个 | 同一条公式内累计 |
 | 展开时新建或复制的文本 | 8 MiB | 按 UTF-8 字节累计 |
-| 排版工作量估计 | 65,536 单位 | 节点、矩阵补齐的空单元格和横线等，嵌套 `\pmb` 会放大计数 |
+| 排版工作量估计 | 65,536 单位 | 节点、矩阵补齐的空单元格、列格式、横线和按行重复的竖线等，嵌套 `\pmb` 会放大计数 |
 
 例如一行很宽、其余行很短的矩阵，按最宽行补齐后也可能超限。
+300 条竖线跨 300 行，单计竖线就有 90,000 段。盒内行内公式与外层公式共用各项上限。
 [展开预算](../src/macro_expander/budget.rs)和[语法树检查](../src/stack_safety.rs)分别计数。
 它们没有约束整个进程的内存和运行时间。接收外部输入时，宿主还应根据使用场景限制请求大小。
 

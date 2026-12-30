@@ -2,6 +2,15 @@
 
 ## Unreleased - ReleaseDate
 
+- Parse `array` with `l`, `c`, `r` columns, repeated vertical rules, horizontal
+  rules and signed row gaps. Report invalid preamble tokens and excess
+  cells at their original UTF-8 offsets. Count repeated rules in the
+  formula work limit.
+- Parse `\mbox` as a text-style group inside a formula. Preserve word
+  spaces, escaped symbols and the source ranges of punctuation ligatures.
+  Inline `$…$` groups have local delimiters and alignment while sharing
+  nesting and expansion limits with the enclosing formula.
+
 ## 0.1.0 - 2026-12-30
 
 HelixTeX is the standalone mathematical TeX parser extracted from HelixLang.

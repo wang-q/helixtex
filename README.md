@@ -55,6 +55,10 @@ matrices and aligned equations produce structured nodes. Built-in macros
 expand during parsing. Keep the original string if you need the exact
 spelling of a formula.
 
+This checkout also accepts explicit columns such as
+`\begin{array}{rl}x&=4\\y&=3\end{array}` and short text boxes such as
+`\mbox{if $x>0$}` inside formulas.
+
 The parser checks commands before expanding built-in macros. Document
 commands, custom macro definitions, HTML and chemistry extensions such as
 `\ce` are outside the supported math subset.

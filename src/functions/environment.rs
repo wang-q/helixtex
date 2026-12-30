@@ -7,7 +7,7 @@ pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
     define(
         map,
         &["\\begin"],
-        FunctionSpec::new(&[], handle_begin).in_text().as_argument(),
+        FunctionSpec::new(&[], handle_begin).as_argument(),
     );
     define(
         map,

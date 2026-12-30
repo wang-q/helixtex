@@ -132,12 +132,12 @@ fn analyze_nodes(nodes: &[ParseNode]) -> crate::ParseResult<(usize, usize)> {
             ParseNode::Op {
                 name: Some(name), ..
             } => name.chars().count().max(1),
-            // Supplied cells are charged by the child AST walk. Charge missing
-            // cells here too, before layout allocates the rectangular array
-            // grid. Summing row deficits avoids overflowing rows * columns.
-            // Both padding and horizontal rules inherit enclosing bold weight.
+            // Supplied cells are charged by the child AST walk. Count missing
+            // cells by summing row deficits to avoid overflowing rows * columns.
+            // Both padding and rules inherit the enclosing bold weight.
             ParseNode::Array {
                 body,
+                cols,
                 hlines_before_row,
                 ..
             } => {
@@ -145,9 +145,18 @@ fn analyze_nodes(nodes: &[ParseNode]) -> crate::ParseResult<(usize, usize)> {
                 let padded_work = body
                     .iter()
                     .fold(1usize, |work, row| work.saturating_add(columns - row.len()));
+                // A separator in the preamble can produce a rule in each row.
+                let specs = cols.as_deref().unwrap_or_default();
+                let rules = specs
+                    .iter()
+                    .filter(|s| matches!(s.align_type, crate::parse_node::AlignType::Separator))
+                    .count();
+                let work = padded_work
+                    .saturating_add(specs.len())
+                    .saturating_add(rules.saturating_mul(body.len()));
                 hlines_before_row
                     .iter()
-                    .fold(padded_work, |work, rules| work.saturating_add(rules.len()))
+                    .fold(work, |work, rules| work.saturating_add(rules.len()))
             }
             _ => 1,
         };

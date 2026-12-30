@@ -87,10 +87,10 @@ array	KaTeX,RaTeX	\begin{aligned}[a]&[b]\\ [c]&[d]\end{aligned}
 !environment is not supported	RaTeX,latex2mathml,tex2math	\begin{align} x &= 1 \\ y &= 2 \end{align}
 !not allowed in a formula	RaTeX,latex2mathml	\begin{align} x &= 1 \nonumber \\ y &= 2 \end{align}
 !environment is not supported	KaTeX,RaTeX	\begin{align}a&=b+c\\d+e&=f\end{align}
-!environment is not supported	KaTeX,RaTeX	\begin{array}r1\\20\end{array}
-!environment is not supported	KaTeX,RaTeX	\begin{array}{cc}a&b\\c&d\end{array}
-!environment is not supported	RaTeX,tex2math	\begin{array}{|c|c|} \hline 1 & 2 \\ \hline 3 & 4 \\ \hline \end{array}
-!environment is not supported	KaTeX,RaTeX	\begin{array}{|l||c:r::}\end{array}
+array	KaTeX,RaTeX	\begin{array}r1\\20\end{array}
+array	KaTeX,RaTeX	\begin{array}{cc}a&b\\c&d\end{array}
+array	RaTeX,tex2math	\begin{array}{|c|c|} \hline 1 & 2 \\ \hline 3 & 4 \\ \hline \end{array}
+!array column	KaTeX,RaTeX	\begin{array}{|l||c:r::}\end{array}
 leftright	MathJax-src,RaTeX,tex2math	\begin{bmatrix} a & b \\ c & d \end{bmatrix}
 !environment is not supported	KaTeX,mitex	\begin{equation}\end{equation}
 !environment is not supported	KaTeX,RaTeX	\begin{equation}a=b+c\end{equation}

@@ -9,6 +9,14 @@ impl Parser<'_> {
         let nucleus = self.fetch()?;
         let text = nucleus.text.clone();
 
+        // Only the expression that opened inline math may consume its closing dollar.
+        if self.in_inline_math && text == "$" {
+            return Err(ParseError::new(
+                "Unexpected end of inline math",
+                Some(&nucleus),
+            ));
+        }
+
         let font_mode = match self.mode {
             Mode::Math => crate::symbols::Mode::Math,
             Mode::Text => crate::symbols::Mode::Text,

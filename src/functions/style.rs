@@ -39,9 +39,7 @@ pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
             "\\scriptstyle",
             "\\scriptscriptstyle",
         ],
-        FunctionSpec::new(&[], handle_styling)
-            .in_text()
-            .as_argument(),
+        FunctionSpec::new(&[], handle_styling).as_argument(),
     );
     define(
         map,

@@ -122,7 +122,7 @@ for glob in (
 # in escaped spaces, text, dimensions, comments and macro definitions.
 def tokens(formula):
     if re.search(
-        r"%|\\(?:text\w*|operatorname|def|ce|pu|above|genfrac|kern|rule|hspace|verb)\b|\\ |\d\s+\d|\\\\\s+\[",
+        r"%|\\(?:text\w*|mbox|operatorname|def|ce|pu|above|genfrac|kern|rule|hspace|verb)\b|\\ |\d\s+\d|\\\\\s+\[",
         formula,
     ):
         return (formula,)

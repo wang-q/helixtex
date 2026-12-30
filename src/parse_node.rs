@@ -38,6 +38,7 @@ pub struct Measurement {
 #[derive(Debug, Clone)]
 pub struct AlignSpec {
     pub align_type: AlignType,
+    /// Explicit `array` columns use `l`, `c` or `r`. Each vertical rule has its own `|` entry.
     pub align: Option<String>,
     pub pregap: Option<f64>,
     pub postgap: Option<f64>,
@@ -212,6 +213,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A style override. A text box wraps its text group at [`StyleStr::Text`].
     Styling {
         mode: Mode,
         style: StyleStr,
@@ -304,6 +306,8 @@ pub enum ParseNode {
     },
 
     /// Rows of cells. Preserve uneven row lengths and explicit empty cells.
+    /// `cols` interleaves columns and separators. Horizontal rules precede
+    /// each row, with one final entry below the last row.
     Array {
         mode: Mode,
         body: Vec<Vec<ParseNode>>,

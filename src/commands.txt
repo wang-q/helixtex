@@ -39,7 +39,7 @@ lneqq lnot lnsim log longleftarrow longleftrightarrow longmapsto longrightarrow
 looparrowleft looparrowright lor lozenge lparen lrArr lrarr lrcorner lt ltimes lvert
 lvertneqq mapsto mathbb mathbf mathbin mathcal mathchoice mathclose mathellipsis
 mathfrak mathinner mathit mathnormal mathop mathopen mathord mathpunct mathrel
-mathring mathrm mathscr mathsf mathsfit mathstrut mathtt max measuredangle medspace
+mathring mathrm mathscr mathsf mathsfit mathstrut mathtt max mbox measuredangle medspace
 mho mid middle min minuscolon minuscoloncolon minuso mod models mp mu multimap
 nLeftarrow nLeftrightarrow nRightarrow nVDash nVdash nabla natnums natural ncong ne
 nearrow neg negmedspace negthickspace negthinspace neq nexists ngeq ngeqq ngeqslant

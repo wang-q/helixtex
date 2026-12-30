@@ -1,6 +1,8 @@
 use helixtex::{ParseNode as N, parse};
 
 mod arguments;
+mod arrays;
+mod boxes;
 mod delimiters;
 mod environments;
 mod fractions;

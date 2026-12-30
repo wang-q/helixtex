@@ -5,6 +5,14 @@ use std::collections::HashMap;
 pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
     define(
         map,
+        &["\\mbox"],
+        FunctionSpec::new(&[ArgType::HBox], handle_mbox)
+            .in_text()
+            .as_argument(),
+    );
+
+    define(
+        map,
         &["\\phantom"],
         FunctionSpec::new(&[ArgType::Original], handle_phantom)
             .in_text()
@@ -58,6 +66,15 @@ pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
         &["\\angl"],
         FunctionSpec::new(&[ArgType::HBox], handle_angl),
     );
+}
+
+fn handle_mbox(
+    _ctx: &mut FunctionContext,
+    args: Vec<ParseNode>,
+    _opt_args: Vec<Option<ParseNode>>,
+) -> ParseResult<ParseNode> {
+    // HBox already supplies a text group at the surrounding text size.
+    Ok(args.into_iter().next().unwrap())
 }
 
 fn handle_phantom(

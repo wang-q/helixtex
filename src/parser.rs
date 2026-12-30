@@ -18,6 +18,7 @@ pub struct Parser<'a> {
     pub gullet: MacroExpander<'a>,
     pub array_depth: usize,
     pub leftright_depth: i32,
+    in_inline_math: bool,
     depth_budget: DepthBudget,
     next_token: Option<Token>,
 }
@@ -30,6 +31,7 @@ impl<'a> Parser<'a> {
             gullet: MacroExpander::new_with_budget(input, depth_budget.clone()),
             array_depth: 0,
             leftright_depth: 0,
+            in_inline_math: false,
             depth_budget,
             next_token: None,
         }
@@ -125,6 +127,27 @@ impl<'a> Parser<'a> {
 
             let lex = self.fetch()?;
 
+            if self.mode == Mode::Text {
+                match lex.text.as_str() {
+                    "$" => {
+                        body.push(self.parse_inline_math(&lex)?);
+                        continue;
+                    }
+                    "#" | "&" | "_" => {
+                        return Err(ParseError::new(
+                            format!(r"Use \{} for a literal {} in text", lex.text, lex.text),
+                            Some(&lex),
+                        ));
+                    }
+                    "^" => {
+                        return Err(ParseError::new(
+                            "Superscripts require math mode in a text box",
+                            Some(&lex),
+                        ));
+                    }
+                    _ => {}
+                }
+            }
             if END_OF_EXPRESSION.contains(&lex.text.as_str()) {
                 break;
             }
@@ -179,12 +202,9 @@ impl<'a> Parser<'a> {
             match atom {
                 None => break,
                 Some(ParseNode::Internal { .. }) => continue,
+                Some(node) if self.mode == Mode::Text && join_ligature(body.last_mut(), &node) => {}
                 Some(node) => body.push(node),
             }
-        }
-
-        if self.mode == Mode::Text {
-            self.form_ligatures(&mut body);
         }
 
         if let Some((op, width, numer)) = fraction {
@@ -195,52 +215,34 @@ impl<'a> Parser<'a> {
         Ok(body)
     }
 
-    /// Form ligatures in text mode (e.g. -- → –, --- → —).
-    fn form_ligatures(&self, group: &mut Vec<ParseNode>) {
-        let mut i = 0;
-        while i + 1 < group.len() {
-            let a_text = group[i].symbol_text().map(|s| s.to_string());
-            let b_text = group[i + 1].symbol_text().map(|s| s.to_string());
-
-            if let (Some(a), Some(b)) = (a_text, b_text)
-                && matches!(group[i], ParseNode::TextOrd { .. })
-                && matches!(group[i + 1], ParseNode::TextOrd { .. })
-            {
-                if a == "-" && b == "-" {
-                    if i + 2 < group.len()
-                        && let Some(c) = group[i + 2].symbol_text()
-                        && c == "-"
-                        && matches!(group[i + 2], ParseNode::TextOrd { .. })
-                    {
-                        group[i] = ParseNode::TextOrd {
-                            mode: Mode::Text,
-                            text: "---".to_string(),
-                            loc: None,
-                        };
-                        group.remove(i + 2);
-                        group.remove(i + 1);
-                        continue;
-                    }
-                    group[i] = ParseNode::TextOrd {
-                        mode: Mode::Text,
-                        text: "--".to_string(),
-                        loc: None,
-                    };
-                    group.remove(i + 1);
-                    continue;
-                }
-                if (a == "'" || a == "`") && b == a {
-                    group[i] = ParseNode::TextOrd {
-                        mode: Mode::Text,
-                        text: format!("{}{}", a, a),
-                        loc: None,
-                    };
-                    group.remove(i + 1);
-                    continue;
-                }
-            }
-            i += 1;
+    fn parse_inline_math(&mut self, open: &Token) -> ParseResult<ParseNode> {
+        self.consume();
+        if self.fetch()?.text == "$" {
+            return Err(ParseError::new(
+                "Expected inline math in a text box",
+                Some(open),
+            ));
         }
+        // A new formula owns its delimiters and row separators. Keep the
+        // current token stream and budgets, including those of outer boxes.
+        let outer = std::mem::replace(&mut self.in_inline_math, true);
+        let arrays = std::mem::take(&mut self.array_depth);
+        let fences = std::mem::take(&mut self.leftright_depth);
+        self.switch_mode(Mode::Math);
+        let inner = self.parse_expression(false, Some("$"));
+        self.switch_mode(Mode::Text);
+        self.leftright_depth = fences;
+        self.array_depth = arrays;
+        self.in_inline_math = outer;
+        let body = inner?;
+        let close = self.fetch()?;
+        self.expect("$", true)?;
+        Ok(ParseNode::OrdGroup {
+            mode: Mode::Math,
+            body,
+            semisimple: None,
+            loc: Some(crate::SourceLocation::range(&open.loc, &close.loc)),
+        })
     }
 
     /// Parse a sub-expression from the given tokens.
@@ -255,6 +257,32 @@ impl<'a> Parser<'a> {
         self.next_token = old_token;
         Ok(parse)
     }
+}
+
+/// Merge as tokens arrive so long runs of punctuation take linear work.
+fn join_ligature(previous: Option<&mut ParseNode>, next: &ParseNode) -> bool {
+    let (
+        Some(ParseNode::TextOrd { text, loc, .. }),
+        ParseNode::TextOrd {
+            text: tail,
+            loc: end,
+            ..
+        },
+    ) = (previous, next)
+    else {
+        return false;
+    };
+    if !matches!(
+        (text.as_str(), tail.as_str()),
+        ("-" | "--", "-") | ("'", "'") | ("`", "`")
+    ) {
+        return false;
+    }
+    text.push_str(tail);
+    if let (Some(start), Some(end)) = (loc, end) {
+        start.end = end.end;
+    }
+    true
 }
 
 /// Convenience function: parse a LaTeX string and return the AST.

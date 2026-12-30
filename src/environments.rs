@@ -23,6 +23,7 @@ pub static ENVIRONMENTS: std::sync::LazyLock<HashMap<&'static str, EnvHandler>> 
         ] {
             map.insert(name, handle_matrix);
         }
+        map.insert("array", handle_array);
         map.insert("cases", handle_cases);
         map.insert("aligned", handle_aligned);
         map.insert("smallmatrix", handle_smallmatrix);
@@ -31,6 +32,7 @@ pub static ENVIRONMENTS: std::sync::LazyLock<HashMap<&'static str, EnvHandler>> 
 
 #[derive(Default)]
 struct ArrayConfig {
+    max_cols: Option<usize>,
     pub hskip_before_and_after: Option<bool>,
     pub add_jot: Option<bool>,
     pub cols: Option<Vec<AlignSpec>>,
@@ -61,7 +63,7 @@ fn get_hlines(parser: &mut Parser) -> ParseResult<Vec<bool>> {
     Ok(hline_info)
 }
 
-pub(crate) const LINE_BREAK_ERROR: &str = r"Formulas cannot contain line breaks here; use '\\' inside a matrix, cases, aligned or substack";
+pub(crate) const LINE_BREAK_ERROR: &str = r"Formulas cannot contain line breaks here; use '\\' inside an array, matrix, cases, aligned or substack";
 
 fn parse_array(
     parser: &mut Parser,
@@ -101,9 +103,16 @@ fn parse_rows(parser: &mut Parser, config: ArrayConfig, style: StyleStr) -> Pars
             }],
             loc: None,
         });
-        let next = parser.fetch()?.text.clone();
+        let token = parser.fetch()?;
+        let next = token.text.as_str();
 
         if next == "&" {
+            if config.max_cols == Some(row.len()) {
+                return Err(ParseError::new(
+                    "Too many columns in array row",
+                    Some(&token),
+                ));
+            }
             parser.consume();
         } else if next == end_token {
             // An alignment tab makes the row explicit even when all cells are empty.
@@ -144,6 +153,48 @@ fn parse_rows(parser: &mut Parser, config: ArrayConfig, style: StyleStr) -> Pars
         arraystretch,
         loc: None,
     })
+}
+
+fn handle_array(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
+    // Read the preamble as tokens, so a bad specifier keeps its source range.
+    let arg = ctx.parser.gullet.consume_arg(None)?;
+    let mut cols = Vec::new();
+    let mut count = 0;
+    for token in arg.tokens.into_iter().rev() {
+        let align_type = match token.text.as_str() {
+            " " => continue,
+            "l" | "c" | "r" => {
+                count += 1;
+                AlignType::Align
+            }
+            "|" => AlignType::Separator,
+            _ => {
+                return Err(ParseError::new(
+                    "Expected l, c, r or | in array column specification",
+                    Some(&token),
+                ));
+            }
+        };
+        cols.push(AlignSpec {
+            align_type,
+            align: Some(token.text),
+            pregap: None,
+            postgap: None,
+        });
+    }
+    if count == 0 {
+        return Err(ParseError::new(
+            "Expected at least one array column",
+            Some(&arg.start),
+        ));
+    }
+    let config = ArrayConfig {
+        max_cols: Some(count),
+        cols: Some(cols),
+        hskip_before_and_after: Some(true),
+        ..Default::default()
+    };
+    parse_array(ctx.parser, config, StyleStr::Text)
 }
 
 fn handle_matrix(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
