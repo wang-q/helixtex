@@ -69,7 +69,8 @@ For untrusted formulas, bound the input size in the calling application.
 
 ## Reference
 
-To browse the API for a checkout, run `cargo doc --locked --no-deps --open`.
+Browse the [main branch API](https://wang-q.github.io/helixtex/) or build
+the documentation locally with `cargo doc --locked --no-deps --open`.
 The links below track the main branch. For version-specific examples,
 use the files in the crate archive.
 
