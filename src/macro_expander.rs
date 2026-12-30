@@ -12,7 +12,7 @@ use crate::stack_safety::DepthBudget;
 
 /// Handler type for function-based macros.
 /// Takes the MacroExpander mutably and returns tokens to push onto the stack.
-pub type FnMacroHandler = fn(&mut MacroExpander) -> ParseResult<Vec<Token>>;
+pub type FnMacroHandler = fn(&mut MacroExpander, &SourceLocation) -> ParseResult<Vec<Token>>;
 
 /// A macro definition: string template or function.
 #[derive(Clone)]
@@ -54,7 +54,11 @@ mod builtins;
 pub(crate) use builtins::BUILTINS;
 
 /// Tokenize a macro expansion string into stack order (same as [`MacroDefinition::Text`] bodies).
-fn lex_string_to_stack_tokens(text: &str, budget: &ExpansionBudget) -> ParseResult<Vec<Token>> {
+fn lex_string_to_stack_tokens(
+    text: &str,
+    budget: &ExpansionBudget,
+    origin: &SourceLocation,
+) -> ParseResult<Vec<Token>> {
     let mut lexer = Lexer::new(text);
     let mut tokens = Vec::new();
     loop {
@@ -63,7 +67,7 @@ fn lex_string_to_stack_tokens(text: &str, budget: &ExpansionBudget) -> ParseResu
             break;
         }
         budget.charge(Some(Cost::token(span.text)), "generated text lexer")?;
-        tokens.push(span.into_token());
+        tokens.push(Token::new(span.text, origin.start, origin.end));
     }
     tokens.reverse();
     Ok(tokens)
@@ -178,11 +182,11 @@ impl<'a> MacroExpander<'a> {
         }
         self.count_expansion(1)?;
         let tokens = match def {
-            MacroDefinition::Function(handler) => handler(self)?,
+            MacroDefinition::Function(handler) => handler(self, &top_token.loc)?,
             MacroDefinition::Text(text) => {
                 let template = Template(text);
                 let args = self.consume_args(template.num_args())?;
-                template.expand(args, &self.allocation_budget)?
+                template.expand(args, &self.allocation_budget, &top_token.loc)?
             }
         };
         self.stack.extend(tokens);

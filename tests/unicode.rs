@@ -134,3 +134,67 @@ fn mixed_marks_keep_the_outer_accent() {
         assert_eq!(base.symbol_text(), Some("a\u{323}"));
     }
 }
+
+#[test]
+fn script_mapping_preserves_combining_marks_and_offsets() {
+    for (input, raw, expected, label) in [
+        ("xᵃ\u{301}", "ᵃ\u{301}", "a", r"\acute"),
+        ("x₁ᵢ\u{302}", "ᵢ\u{302}", "ı", r"\hat"),
+        ("x²ⁱ\u{307}", "ⁱ\u{307}", "ı", r"\dot"),
+    ] {
+        let nodes = parse(input).unwrap();
+        let [N::SupSub { sup, sub, .. }] = nodes.as_slice() else {
+            panic!()
+        };
+        let N::OrdGroup { body, .. } = sup.as_deref().or(sub.as_deref()).unwrap() else {
+            panic!()
+        };
+        let N::Accent {
+            base,
+            label: actual,
+            loc: Some(loc),
+            ..
+        } = body.last().unwrap()
+        else {
+            panic!("{nodes:?}")
+        };
+        assert_eq!(actual, label);
+        assert_eq!(base.symbol_text(), Some(expected));
+        assert_eq!(&input[loc.start..loc.end], raw);
+    }
+    for input in ["x²\u{301}", "x₁₂\u{302}"] {
+        assert!(parse(input).is_err(), "{input}");
+    }
+}
+
+#[test]
+fn accent_depth_counts_wrappers_but_not_opaque_non_latin_marks() {
+    let marks = "\u{301}".repeat(32);
+    assert!(
+        parse(&format!("{{a{marks}}}"))
+            .unwrap_err()
+            .contains("Recursion limit")
+    );
+    let input = format!("α{marks}{marks}");
+    let nodes = parse(&input).unwrap();
+    assert!(matches!(nodes.as_slice(), [N::TextOrd {text,..}] if text == &input));
+}
+
+#[test]
+fn unicode_relations_keep_relation_spacing() {
+    use helixtex::parse_node::AtomFamily;
+    for glyph in "∈∋∉∥∦∣∤∼≁≠≤≥≮≯≰≱⊂⊃⊆⊇⊈⊉⊊⊋⊢⊣⊨⊬⊭≔≕⩴≟".chars()
+    {
+        let nodes = parse(&glyph.to_string()).unwrap();
+        match nodes.as_slice() {
+            [
+                N::Atom {
+                    family: AtomFamily::Rel,
+                    ..
+                },
+            ] => (),
+            [N::MClass { mclass, .. }] if mclass == "mrel" => (),
+            _ => panic!("{glyph}: {nodes:?}"),
+        }
+    }
+}

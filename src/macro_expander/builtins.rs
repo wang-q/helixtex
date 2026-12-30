@@ -369,14 +369,18 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
         // once before classifying it, matching KaTeX's expandAfterFuture().
         map.insert(
             "\\dots",
-            MacroDefinition::Function(|me: &mut MacroExpander| -> ParseResult<Vec<Token>> {
+            MacroDefinition::Function(|me, origin| {
                 let _guard = me
                     .depth_budget
                     .enter()
                     .map_err(|_| ParseError::recursion_limit_exceeded())?;
                 me.expand_once()?;
                 let next = me.future().text.clone();
-                lex_string_to_stack_tokens(contextual_dots_for(&next), &me.allocation_budget)
+                lex_string_to_stack_tokens(
+                    contextual_dots_for(&next),
+                    &me.allocation_budget,
+                    origin,
+                )
             }),
         );
 
@@ -384,63 +388,63 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
         // delimiters. \dotsc intentionally excludes a following comma.
         map.insert(
             "\\dotso",
-            MacroDefinition::Function(|me: &mut MacroExpander| -> ParseResult<Vec<Token>> {
+            MacroDefinition::Function(|me, origin| {
                 let next = me.future().text.clone();
                 let text = if dotso_space_after(&next) {
                     "\\ldots\\,"
                 } else {
                     "\\ldots"
                 };
-                lex_string_to_stack_tokens(text, &me.allocation_budget)
+                lex_string_to_stack_tokens(text, &me.allocation_budget, origin)
             }),
         );
 
         map.insert(
             "\\dotsc",
-            MacroDefinition::Function(|me: &mut MacroExpander| -> ParseResult<Vec<Token>> {
+            MacroDefinition::Function(|me, origin| {
                 let next = me.future().text.clone();
                 let text = if dotsc_space_after(&next) {
                     "\\ldots\\,"
                 } else {
                     "\\ldots"
                 };
-                lex_string_to_stack_tokens(text, &me.allocation_budget)
+                lex_string_to_stack_tokens(text, &me.allocation_budget, origin)
             }),
         );
 
         map.insert(
             "\\cdots",
-            MacroDefinition::Function(|me: &mut MacroExpander| -> ParseResult<Vec<Token>> {
+            MacroDefinition::Function(|me, origin| {
                 let next = me.future().text.clone();
                 let text = if dotso_space_after(&next) {
                     "\\@cdots\\,"
                 } else {
                     "\\@cdots"
                 };
-                lex_string_to_stack_tokens(text, &me.allocation_budget)
+                lex_string_to_stack_tokens(text, &me.allocation_budget, origin)
             }),
         );
 
         map.insert(
             "\\operatorname",
-            MacroDefinition::Function(|me| {
+            MacroDefinition::Function(|me, origin| {
                 let name = if me.future().text == "*" {
                     me.pop_token();
                     "\\operatornamewithlimits"
                 } else {
                     "\\operatorname@"
                 };
-                lex_string_to_stack_tokens(name, &me.allocation_budget)
+                lex_string_to_stack_tokens(name, &me.allocation_budget, origin)
             }),
         );
 
         map.insert(
             "\\bra@ket",
-            MacroDefinition::Function(|me| me.expand_braket(false)),
+            MacroDefinition::Function(|me, _| me.expand_braket(false)),
         );
         map.insert(
             "\\bra@set",
-            MacroDefinition::Function(|me| me.expand_braket(true)),
+            MacroDefinition::Function(|me, _| me.expand_braket(true)),
         );
         map
     },

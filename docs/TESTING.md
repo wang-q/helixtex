@@ -34,6 +34,13 @@ cargo llvm-cov report --html
 
 ## 容易漏掉的边界
 
+- 用原始输入的 UTF-8 字节区间取回宏生成的符号。`\iff` 的箭头指向整个 `\iff`，
+  `\Braket{x|\R|β}` 中的两个参数字符仍指向各自的位置，展开出的 `R` 指向 `\R`。
+- 在上下标之间插入含未知命令的注释，分别用 LF、CRLF 和 CR 结束该行。
+  下一行的上标要保留，注释外的未知命令仍按原始位置报错。
+- Unicode 上下标和组合重音共用一个词元。转换上下标时保留后面的标记；
+  拉丁字母按重音解析，无法解析的带重音数字报错。
+
 - 矩阵末尾的 `&` 增加一个空单元格。`a\\z&` 的两行分别有一格和两格，第二行仍含 `z`。
   `a\\` 只有一行。用 `smallmatrix` 和 `\substack` 复查末尾换行时，还要保留中间的空行和显式的 `{}`。
 - `\sqrt[{i}{j}]x` 的根指数有两个独立的组。组内的 `]` 不结束可选参数。
@@ -55,6 +62,6 @@ cargo llvm-cov report --html
 | mathjax/MathJax-src | `testsuite/tests/input/tex/Ams.test.ts`、`Braket.test.ts` 及其快照 | 分式参数、矩阵、对齐和双竖线 |
 | mitex-rs/mitex | `crates/mitex-parser/tests/` | 参数归属和组合测试 |
 | twn39/tex2math | `src/tests/depth_test.rs` | 嵌套上限 |
-| erweixin/RaTeX | `crates/ratex-parser/tests/expansion_allocations.rs` | 宏展开时的分配量 |
+| erweixin/RaTeX | `crates/ratex-parser/src/tests.rs`、`crates/ratex-parser/tests/expansion_allocations.rs` | 重音嵌套深度、非拉丁字符和宏展开时的分配量 |
 | jgm/texmath | `test/regression/` | 用短公式复现问题 |
 | roniemartinez/latex2mathml | `tests/test_tokenizer.py`、`tests/test_walker.py`、`tests/test_converter.py` 的 `test_empty_cell_is_a_cell` | 词元边界、树结构和空单元格 |

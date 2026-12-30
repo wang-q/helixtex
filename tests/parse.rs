@@ -109,3 +109,89 @@ fn empty_and_padded_input() {
         assert!(parse(input).unwrap().is_empty(), "{input:?}");
     }
 }
+
+#[test]
+fn generated_atoms_point_to_the_invocation_not_the_template() {
+    for (input, command, symbol) in [
+        (r"\iff", r"\iff", r"\Longleftrightarrow"),
+        (r"  $α\implies y$", r"\implies", r"\Longrightarrow"),
+        (r"β+\dots+", r"\dots", r"\@cdots"),
+        (r"\cdots)", r"\cdots", r"\@cdots"),
+    ] {
+        let nodes = parse(input).unwrap();
+        let loc = nodes
+            .iter()
+            .find_map(|n| match n {
+                ParseNode::Atom { text, loc, .. } if text == symbol => loc.as_ref(),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(
+            input.get(loc.start..loc.end),
+            Some(command),
+            "{input}: {loc:?}"
+        );
+    }
+}
+
+#[test]
+fn expansion_preserves_user_arguments_and_nested_calls() {
+    let input = r"α+\Braket{x|\R|β}";
+    let nodes = parse(input).unwrap();
+    let ParseNode::LeftRight { body, .. } = &nodes[2] else {
+        panic!()
+    };
+    let mut spans = Vec::new();
+    for node in body {
+        let leaf = match node {
+            ParseNode::Font { body, .. } => body.as_ref(),
+            other => other,
+        };
+        if let ParseNode::MathOrd { loc: Some(loc), .. } = leaf {
+            spans.push(input.get(loc.start..loc.end).unwrap());
+        }
+    }
+    assert_eq!(spans, ["x", r"\R", "β"]);
+}
+
+#[test]
+fn comments_end_at_each_line_ending_and_preserve_script_positions() {
+    for newline in ["\n", "\r\n", "\r"] {
+        let input = format!("α_i% \\unknown }}{newline}% comment{newline}^2");
+        let nodes = parse(&input).unwrap();
+        let [
+            ParseNode::SupSub {
+                sub: Some(sub),
+                sup: Some(sup),
+                ..
+            },
+        ] = nodes.as_slice()
+        else {
+            panic!("{input:?}")
+        };
+        assert_eq!(sub.symbol_text(), Some("i"));
+        let ParseNode::TextOrd { loc: Some(loc), .. } = sup.as_ref() else {
+            panic!()
+        };
+        assert_eq!(&input[loc.start..loc.end], "2");
+        let invalid = format!(r"{input}\unknown");
+        assert!(
+            parse(&invalid)
+                .unwrap_err()
+                .contains(&format!("position {}:", input.len()))
+        );
+    }
+}
+
+#[test]
+fn trailing_control_space_is_part_of_the_formula() {
+    for input in ["x\\ ", "x\\\t", "$x\\  $", "$$x\\ \n$$"] {
+        let nodes = parse(input).unwrap();
+        assert!(
+            matches!(nodes.as_slice(), [_, ParseNode::SpacingNode {text,..}] if text == "\\ "),
+            "{input:?}"
+        );
+    }
+    assert!(parse("x\\").is_err());
+    assert_eq!(parse(r"x~  y").unwrap().len(), 3);
+}

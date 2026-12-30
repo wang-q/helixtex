@@ -100,7 +100,7 @@ impl Parser<'_> {
                     return Err(ParseError::new("Double superscript", Some(&lex)));
                 }
                 // Collect consecutive Unicode sup/sub chars of the same kind
-                let mut subsup_tokens = vec![Token::new(mapped, lex.loc.start, lex.loc.end)];
+                let mut subsup_tokens = vec![script_token(lex, mapped)];
                 self.consume();
                 loop {
                     let tok = self.fetch()?;
@@ -111,7 +111,7 @@ impl Parser<'_> {
                         .and_then(crate::unicode::unicode_sub_sup)
                     {
                         Some((m, sub)) if sub == is_sub => {
-                            subsup_tokens.push(Token::new(m, tok.loc.start, tok.loc.end));
+                            subsup_tokens.push(script_token(tok, m));
                             self.consume();
                         }
                         _ => break,
@@ -174,4 +174,11 @@ impl Parser<'_> {
             )),
         }
     }
+}
+
+// Replace just the script character so the symbol parser sees any combining marks.
+fn script_token(mut token: Token, mapped: &str) -> Token {
+    let end = token.text.chars().next().unwrap().len_utf8();
+    token.text.replace_range(..end, mapped);
+    token
 }

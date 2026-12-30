@@ -2,7 +2,7 @@
 use super::budget::{Cost, ExpansionBudget};
 use crate::ParseResult;
 
-use crate::{Lexer, Token};
+use crate::{Lexer, SourceLocation, Token};
 
 #[derive(Clone, Copy)]
 pub(super) struct Template<'a>(pub &'a str);
@@ -67,6 +67,7 @@ impl<'a> Template<'a> {
         self,
         mut args: Vec<Vec<Token>>,
         budget: &ExpansionBudget,
+        origin: &SourceLocation,
     ) -> ParseResult<Vec<Token>> {
         let mut remaining = vec![0usize; args.len()];
         let mut cost = Some(Cost::default());
@@ -96,7 +97,8 @@ impl<'a> Template<'a> {
                 Item::Literal(t) => {
                     // These multiword tokens cannot be produced by the input lexer.
                     // Only fixed templates (e.g. \notin and \vdots) need these primitives.
-                    let mut token = t.into_token();
+                    // Only literal tokens inherit the call site. Arguments retain their own spans.
+                    let mut token = Token::new(t.text, origin.start, origin.end);
                     let primitive = match token.text.as_str() {
                         r"\kern" | r"\mkern" | r"\hskip" | r"\mskip" => Some("fixed gap"),
                         r"\mathllap" => Some("left overlap"),
@@ -143,12 +145,16 @@ mod tests {
             bytes: 3,
             nodes: 0,
         });
-        let tokens = template.expand(args.clone(), &budget).unwrap();
+        let origin = SourceLocation { start: 5, end: 9 };
+        let tokens = template.expand(args.clone(), &budget, &origin).unwrap();
+        assert_eq!(tokens[1].loc, origin);
+        assert_eq!(tokens[0].loc, args[0][0].loc);
+        assert_eq!(tokens[2].loc, args[0][0].loc);
         assert_eq!(
             tokens.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(),
             ["α", "#", "α"]
         );
-        let error = template.expand(args, &budget).unwrap_err();
+        let error = template.expand(args, &budget, &origin).unwrap_err();
         assert!(
             error
                 .message

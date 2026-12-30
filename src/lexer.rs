@@ -69,7 +69,19 @@ impl<'a> Lexer<'a> {
         };
         let inner = &trimmed[width..trimmed.len() - width];
         let offset = start + width + inner.len() - inner.trim_start().len();
-        let mut lexer = Self::new(&input[..offset + inner.trim().len()]);
+        let mut end = offset + inner.trim().len();
+        // Keep escaped whitespace at the right edge, including inside dollar wrappers.
+        let limit = if width == 0 {
+            input.len()
+        } else {
+            start + trimmed.len() - width
+        };
+        if input[..end].ends_with('\\') {
+            while end < limit && Self::is_whitespace(input.as_bytes()[end]) {
+                end += 1;
+            }
+        }
+        let mut lexer = Self::new(&input[..end]);
         lexer.pos = offset;
         lexer
     }
@@ -151,6 +163,13 @@ impl<'a> Lexer<'a> {
                 self.advance_char();
                 // Skip to end of line
                 while !self.at_end() {
+                    if self.peek_byte() == Some(b'\r') {
+                        self.pos += 1;
+                        if self.peek_byte() == Some(b'\n') {
+                            self.pos += 1;
+                        }
+                        break;
+                    }
                     if self.peek_byte() == Some(b'\n') {
                         self.pos += 1;
                         break;

@@ -21,3 +21,8 @@
 - Preserve double separators in \Braket and \Set for both || and \|.
 - Keep adjacent groups intact in optional arguments. Reject split digits
   and exponential notation in braced dimensions.
+- Anchor generated symbols to their macro calls and keep argument spans
+  relative to the source formula, including nested expansions.
+- Keep combining marks when decoding Unicode scripts. Reject unsupported
+  marked digits instead of silently discarding their marks.
+- End comments at CR, LF or CRLF and preserve trailing control spaces.
