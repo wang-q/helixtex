@@ -478,6 +478,7 @@ fn dotso_space_after(next: &str) -> bool {
 }
 
 fn contextual_dots_for(next: &str) -> &'static str {
+    let next = crate::functions::operator_name(next);
     if next == "," {
         "\\dotsc"
     } else if matches!(
@@ -531,7 +532,15 @@ fn contextual_dots_for(next: &str) -> &'static str {
         "\\dotsb"
     } else if matches!(
         next,
-        "\\DOTSI" | "\\int" | "\\oint" | "\\iint" | "\\iiint" | "\\iiiint" | "\\idotsint"
+        "\\DOTSI"
+            | "\\int"
+            | "\\oint"
+            | "\\oiint"
+            | "\\oiiint"
+            | "\\iint"
+            | "\\iiint"
+            | "\\iiiint"
+            | "\\idotsint"
     ) {
         "\\dotsi"
     } else if next == "\\DOTSX" {

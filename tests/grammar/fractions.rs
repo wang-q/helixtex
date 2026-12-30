@@ -180,3 +180,56 @@ fn bar_dimensions_preserve_numeric_boundaries() {
         assert!(parse(&input).is_err(), "{input}");
     }
 }
+
+#[test]
+fn styles_stop_at_infixes_and_do_not_escape_matrix_cells() {
+    use helixtex::parse_node::StyleStr::*;
+    for (name, style) in [
+        ("displaystyle", Display),
+        ("textstyle", Text),
+        ("scriptstyle", Script),
+        ("scriptscriptstyle", Scriptscript),
+    ] {
+        for op in [r"\over", r"\choose", r"\atop", r"\above 0pt"] {
+            let input = format!(r"\begin{{matrix}}\{name} a+b{op} c&d\\\{name} x\\y\end{{matrix}}");
+            let N::Array { body, .. } = one(&input) else {
+                panic!()
+            };
+            assert_eq!(
+                body.iter().map(Vec::len).collect::<Vec<_>>(),
+                [2, 1, 1],
+                "{input}"
+            );
+            let cell = |i: usize, j: usize| {
+                let N::Styling { body, .. } = &body[i][j] else {
+                    panic!()
+                };
+                let [N::OrdGroup { body, .. }] = body.as_slice() else {
+                    panic!()
+                };
+                let [node] = body.as_slice() else {
+                    panic!("{input}")
+                };
+                node
+            };
+            let N::GenFrac { numer, denom, .. } = cell(0, 0) else {
+                panic!("{input}")
+            };
+            let N::OrdGroup { body: top, .. } = numer.as_ref() else {
+                panic!()
+            };
+            assert!(
+                matches!(top.as_slice(),[N::Styling {style:s,body,..}] if *s==style && body.len()==3),
+                "{input}"
+            );
+            assert!(
+                matches!(denom.as_ref(),N::OrdGroup {body,..} if body.len()==1 && body[0].symbol_text()==Some("c"))
+            );
+            assert_eq!(cell(0, 1).symbol_text(), Some("d"));
+            assert!(
+                matches!(cell(1,0),N::Styling {style:s,body,..} if *s==style && body[0].symbol_text()==Some("x"))
+            );
+            assert_eq!(cell(2, 0).symbol_text(), Some("y"));
+        }
+    }
+}

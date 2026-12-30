@@ -219,3 +219,42 @@ fn explicit_empty_rows_survive_a_final_break() {
         assert_eq!(body.len(), 3, "{input}");
     }
 }
+
+#[test]
+fn nested_arrays_keep_rules_gaps_and_alignment_local() {
+    let input = "\\begin{matrix*}[r]\\hline a&\\begin{matrix*}[l]b\\\\[3pt]\\hdashline c\\end{matrix*}\\\\[1pt]% ignored\n\\hline% comment\n\\hdashline d&e\\end{matrix*}";
+    let N::Array {
+        body,
+        cols: Some(cols),
+        row_gaps,
+        hlines_before_row,
+        ..
+    } = one(input)
+    else {
+        panic!()
+    };
+    assert_eq!(hlines_before_row, [vec![false], vec![false, true], vec![]]);
+    assert_eq!(row_gaps.len(), 1);
+    assert_eq!(row_gaps[0].as_ref().unwrap().number, 1.);
+    assert!(cols.iter().all(|c| c.align.as_deref() == Some("r")));
+    let N::Styling { body, .. } = &body[0][1] else {
+        panic!()
+    };
+    let N::OrdGroup { body, .. } = &body[0] else {
+        panic!()
+    };
+    let [
+        N::Array {
+            cols: Some(cols),
+            row_gaps,
+            hlines_before_row,
+            ..
+        },
+    ] = body.as_slice()
+    else {
+        panic!()
+    };
+    assert_eq!(hlines_before_row.as_slice(), [vec![], vec![true], vec![]]);
+    assert_eq!(cols[0].align.as_deref(), Some("l"));
+    assert_eq!(row_gaps[0].as_ref().unwrap().number, 3.);
+}

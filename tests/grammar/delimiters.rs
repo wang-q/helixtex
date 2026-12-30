@@ -84,3 +84,52 @@ fn middle_delimiters_belong_to_the_nearest_pair() {
         assert!(parse(input).is_err(), "{input}");
     }
 }
+
+#[test]
+fn nested_braket_and_set_expand_separators_in_their_own_scope() {
+    for bar in [r"\|", "||"] {
+        let input = format!(r"\Braket{{a|\Set{{x{bar}y|z}}|b}}_i");
+        let N::SupSub {
+            base: Some(base),
+            sub: Some(sub),
+            ..
+        } = one(&input)
+        else {
+            panic!()
+        };
+        assert_eq!(sub.symbol_text(), Some("i"));
+        let N::LeftRight { body, .. } = *base else {
+            panic!()
+        };
+        let fences: Vec<_> = body
+            .iter()
+            .filter(|n| matches!(n, N::LeftRight { .. } | N::Middle { .. }))
+            .collect();
+        let [
+            N::Middle { delim: l, .. },
+            N::LeftRight { body: inner, .. },
+            N::Middle { delim: r, .. },
+        ] = fences.as_slice()
+        else {
+            panic!("{input}")
+        };
+        assert_eq!(l, r"\vert");
+        assert_eq!(r, r"\vert");
+        assert_eq!(
+            inner
+                .iter()
+                .filter(|n| matches!(n, N::Middle { .. }))
+                .count(),
+            1
+        );
+        assert!(
+            inner
+                .iter()
+                .any(|n| matches!(n,N::Middle{delim,..} if delim==r"\Vert"))
+        );
+        assert_eq!(
+            inner.iter().filter_map(N::symbol_text).collect::<String>(),
+            "xy|z"
+        );
+    }
+}

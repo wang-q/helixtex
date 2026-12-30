@@ -259,3 +259,62 @@ fn optional_arguments_do_not_merge_adjacent_groups() {
         assert_eq!(second[0].symbol_text(), Some("j"));
     }
 }
+
+#[test]
+fn mathchoice_keeps_all_four_branches_and_the_outer_script() {
+    let N::SupSub {
+        base: Some(base),
+        sub: Some(sub),
+        ..
+    } = one(r"\mathchoice{\frac12}{\sqrt[3]x}{\R}{a\over b}_i")
+    else {
+        panic!()
+    };
+    assert_eq!(sub.symbol_text(), Some("i"));
+    let N::MathChoice {
+        display,
+        text,
+        script,
+        scriptscript,
+        ..
+    } = *base
+    else {
+        panic!()
+    };
+    assert!(
+        matches!(display.as_slice(),[N::GenFrac {numer,..}] if matches!(numer.as_ref(),N::OrdGroup{body,..} if body[0].symbol_text()==Some("1")))
+    );
+    assert!(matches!(text.as_slice(), [N::Sqrt { index: Some(_), .. }]));
+    assert!(matches!(script.as_slice(),[N::Font {font,..}] if font=="mathbb"));
+    assert!(
+        matches!(scriptscript.as_slice(),[N::GenFrac {denom,..}] if matches!(denom.as_ref(),N::OrdGroup{body,..} if body[0].symbol_text()==Some("b")))
+    );
+    for branch in 0..4 {
+        let mut args = ["{x}"; 4];
+        args[branch] = r"{x_i_j}";
+        let input = format!(r"\mathchoice{}", args.concat());
+        assert!(
+            parse(&input).unwrap_err().contains("Double subscript"),
+            "{input}"
+        );
+    }
+}
+
+#[test]
+fn optional_and_required_arguments_have_independent_depth_budgets_after_return() {
+    let group = |n| format!("{}x{}", "{".repeat(n), "}".repeat(n));
+    for name in ["sqrt", "xrightarrow", "xleftarrow"] {
+        let nested = group(30);
+        let input = format!(r"\{name}[{nested}]{{{nested}}}");
+        assert!(parse(&input).is_ok(), "{input}");
+        for input in [
+            format!(r"\{name}[{}]x", group(35)),
+            format!(r"\{name}[i]{{{}}}", group(35)),
+        ] {
+            assert!(
+                parse(&input).unwrap_err().contains("Recursion limit"),
+                "{input}"
+            );
+        }
+    }
+}

@@ -81,7 +81,7 @@ pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
     );
 }
 
-fn single_char_big_op(c: &str) -> Option<&'static str> {
+pub(super) fn single_char_big_op(c: &str) -> Option<&'static str> {
     match c {
         "\u{220F}" => Some("\\prod"),
         "\u{2210}" => Some("\\coprod"),
@@ -99,7 +99,7 @@ fn single_char_big_op(c: &str) -> Option<&'static str> {
     }
 }
 
-fn single_char_integral(c: &str) -> Option<&'static str> {
+pub(super) fn single_char_integral(c: &str) -> Option<&'static str> {
     match c {
         "\u{222B}" => Some("\\int"),
         "\u{222C}" => Some("\\iint"),

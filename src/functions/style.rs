@@ -99,14 +99,14 @@ fn handle_boldsymbol(
 
     Ok(ParseNode::MClass {
         mode: ctx.parser.mode,
-        mclass: "mord".to_string(),
+        mclass: super::class::binrel_class(&body),
+        is_character_box: matches!(&body, ParseNode::OrdGroup {body,..} if matches!(body.as_slice(), [node] if node.is_symbol_node())),
         body: vec![ParseNode::Font {
             mode: ctx.parser.mode,
             font: "boldsymbol".to_string(),
             body: Box::new(body),
             loc: None,
         }],
-        is_character_box: false,
         loc: None,
     })
 }

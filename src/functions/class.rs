@@ -47,7 +47,7 @@ fn handle_mclass(
     })
 }
 
-fn binrel_class(arg: &ParseNode) -> String {
+pub(super) fn binrel_class(arg: &ParseNode) -> String {
     let atom = if let ParseNode::OrdGroup { body, .. } = arg {
         if !body.is_empty() { &body[0] } else { arg }
     } else {

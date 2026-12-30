@@ -8,6 +8,12 @@ mod operator;
 mod spacing;
 mod style;
 
+pub(crate) fn operator_name(token: &str) -> &str {
+    operator::single_char_big_op(token)
+        .or_else(|| operator::single_char_integral(token))
+        .unwrap_or(token)
+}
+
 use crate::registry::FunctionSpec;
 use std::collections::HashMap;
 use std::sync::LazyLock;

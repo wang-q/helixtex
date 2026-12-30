@@ -26,3 +26,7 @@
 - Keep combining marks when decoding Unicode scripts. Reject unsupported
   marked digits instead of silently discarding their marks.
 - End comments at CR, LF or CRLF and preserve trailing control spaces.
+- Preserve binary and relation spacing for bold symbols. Choose the same
+  contextual dots for Unicode operators and their command forms.
+- Test macro argument copies, scoped styles, nested arrays, fence ownership,
+  malformed arguments and depth accounting across adjacent arguments.

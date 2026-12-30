@@ -115,3 +115,105 @@ fn lowercase_set_replaces_only_the_first_literal_bar() {
         assert_eq!(bars, expected, "{input}");
     }
 }
+
+#[test]
+fn dots_classify_unicode_and_named_operators_identically() {
+    for (glyph, name) in [
+        ("∑", "sum"),
+        ("∏", "prod"),
+        ("⋃", "bigcup"),
+        ("∫", "int"),
+        ("∬", "iint"),
+        ("∭", "iiint"),
+        ("∮", "oint"),
+        ("∯", "oiint"),
+        ("∰", "oiiint"),
+    ] {
+        let expected = if name.ends_with("int") {
+            r"\dotsi"
+        } else {
+            r"\dotsb"
+        };
+        for op in [glyph.to_string(), format!(r"\{name}")] {
+            let input = format!(r"\dots {op}_i");
+            let actual = parse(&input).unwrap();
+            let want = parse(&format!("{expected} {op}_i")).unwrap();
+            assert_eq!(actual.len(), want.len(), "{input}");
+            for (a, b) in actual.iter().zip(want.iter()) {
+                assert_eq!(
+                    (a.type_name(), a.symbol_text()),
+                    (b.type_name(), b.symbol_text()),
+                    "{input}"
+                );
+            }
+            assert!(
+                matches!(actual.last(),Some(N::SupSub {sub:Some(s),..}) if s.symbol_text()==Some("i"))
+            );
+        }
+    }
+}
+
+#[test]
+fn leftscripts_copies_keep_their_own_source_ranges() {
+    fn collect(node: &N, spans: &mut Vec<(String, usize, usize)>) {
+        match node {
+            N::OrdGroup { body, .. } | N::Phantom { body, .. } => {
+                for child in body {
+                    collect(child, spans);
+                }
+            }
+            N::Lap { body, .. } | N::Smash { body, .. } => collect(body, spans),
+            N::MathOrd {
+                text,
+                loc: Some(loc),
+                ..
+            } => spans.push((text.clone(), loc.start, loc.end)),
+            N::VPhantom { .. } => (),
+            _ => panic!("{node:?}"),
+        }
+    }
+    let input = r"  \leftscripts{α}{β}X";
+    let nodes = parse(input).unwrap();
+    let [reserved, visible, x] = nodes.as_slice() else {
+        panic!()
+    };
+    assert_eq!(x.symbol_text(), Some("X"));
+    for pair in [reserved, visible] {
+        let N::SupSub {
+            sup: Some(sup),
+            sub: Some(sub),
+            ..
+        } = pair
+        else {
+            panic!()
+        };
+        for (script, want) in [(sup, "α"), (sub, "β")] {
+            let mut spans = Vec::new();
+            collect(script, &mut spans);
+            let start = input.find(want).unwrap();
+            assert_eq!(spans, [(want.to_owned(), start, start + want.len())]);
+        }
+    }
+}
+
+#[test]
+fn truncated_macro_arguments_do_not_consume_outer_tokens() {
+    for incomplete in [
+        r"\leftscripts{i}",
+        r"\Braket",
+        r"\Set",
+        r"\operatorname*",
+        r"\frac{1}",
+        r"\sqrt[3]",
+    ] {
+        for (prefix, suffix) in [
+            (r"\frac{", "}{y}"),
+            (r"\sqrt[", "]x"),
+            (r"\xrightarrow{", "}+z"),
+            (r"\substack{", "}+w"),
+        ] {
+            let input = format!("{prefix}{incomplete}{suffix}");
+            assert!(parse(&input).is_err(), "{input}");
+        }
+    }
+}
