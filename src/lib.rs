@@ -4,10 +4,12 @@ mod error;
 mod functions;
 mod lexer;
 mod macro_expander;
+/// Formula nodes, spacing classes, style choices and array alignment.
 pub mod parse_node;
 mod parser;
 mod registry;
 mod stack_safety;
+/// Symbol metadata for math and text modes. Use [`parse`] to validate commands.
 pub mod symbols;
 mod token;
 mod unicode;
@@ -19,14 +21,27 @@ pub use token::{SourceLocation, Token};
 
 /// Parse one formula, checking commands before expanding built-in macros.
 ///
-/// Input excludes surrounding dollar signs. Positions are UTF-8 byte offsets.
+/// Pass the formula body or enclose it in one pair of `$` or `$$` markers.
+/// Both forms return the same node structure. A whitespace-only formula
+/// yields an empty vector. No input is borrowed by the returned tree.
+///
+/// # Errors
+///
+/// Returns a diagnostic string for unknown commands, malformed arguments,
+/// unsupported environments or resource limits. Positions, when available,
+/// count UTF-8 bytes from the start of the original input.
+///
+/// # Examples
 ///
 /// ```
 /// use helixtex::{parse, ParseNode};
 ///
-/// let nodes = parse(r"\frac{a}{b}")?;
-/// assert!(matches!(nodes.as_slice(), [ParseNode::GenFrac { .. }]));
-/// assert!(parse(r"\unknown").is_err());
+/// let nodes = parse(" $α+x$ ")?;
+/// let ParseNode::MathOrd { loc: Some(span), .. } = &nodes[0] else {
+///     panic!("Expected a symbol with a source span");
+/// };
+/// assert_eq!((span.start, span.end), (2, 4));
+/// assert!(parse(r"α+\unknown").unwrap_err().contains("position 3"));
 /// # Ok::<(), String>(())
 /// ```
 pub fn parse(input: &str) -> Result<Vec<ParseNode>, String> {
@@ -37,6 +52,22 @@ pub fn parse(input: &str) -> Result<Vec<ParseNode>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_guide_examples_parse() {
+        let mut count = 0;
+        for row in include_str!("../docs/COMMANDS.md").lines() {
+            let Some((_, example)) = row.strip_prefix("| ").and_then(|r| r.split_once(" | `"))
+            else {
+                continue;
+            };
+            let (formula, _) = example.split_once("` | ").expect(row);
+            let nodes = parse(formula).unwrap_or_else(|err| panic!("{formula}: {err}"));
+            assert!(!nodes.is_empty(), "{formula}");
+            count += 1;
+        }
+        assert!(count > 0, "No formula examples found in the command guide");
+    }
+
     #[test]
     fn nested_fractions_keep_source_positions() {
         let nodes = parse(r"\frac{x^2}{1+\sqrt{y}}").unwrap();

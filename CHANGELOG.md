@@ -34,3 +34,6 @@
   subset and audit the offline corpus for missing cases.
 - Reject unescaped closing braces and alignment separators in place of
   required arguments, reporting the original byte position.
+- Document formula syntax by topic, tree traversal, source ranges and
+  resource limits. Exercise the command tables and compile the integration
+  guide against the packaged crate.

@@ -9,6 +9,8 @@ for file in LICENSE LICENSE-KaTeX LICENSE-RaTeX LICENSE-Unicode NOTICE src/comma
 done
 mkdir "$tmp/src"
 printf '[package]\nname="consumer"\nversion="0.1.0"\nedition="2024"\n[dependencies]\nhelixtex={path="helixtex-%s"}\n' "$version" > "$tmp/Cargo.toml"
-touch "$tmp/src/lib.rs"
+# Compile the integration guide against the packaged public API.
+cp "$tmp/helixtex-$version/docs/GUIDE.md" "$tmp/GUIDE.md"
+printf '%s\n' '#![doc = include_str!("../GUIDE.md")]' > "$tmp/src/lib.rs"
 cp -r tests "$tmp/tests"
-cargo test --manifest-path "$tmp/Cargo.toml" --offline --tests
+cargo test --manifest-path "$tmp/Cargo.toml" --offline

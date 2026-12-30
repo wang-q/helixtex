@@ -1,51 +1,118 @@
-# 解析数学公式
+# 在 Rust 中解析数学公式
 
-`helixtex::parse` 接收一条公式的正文，返回 `Result<Vec<ParseNode>, String>`。
-输入省略公式两侧的美元符号。调用方负责字号、颜色、字体、量算与绘制。
+`helixtex::parse` 每次接收一条公式，返回 `Result<Vec<ParseNode>, String>`。
+调用方从文档中取出公式，决定字号、字体、颜色和绘制位置。
+查公式写法见[按用途查命令](COMMANDS.md)，查具体名称见[字母命令清单](../src/commands.txt)。
 
-在仓库根目录执行下面的命令，查看完整语法树。
+## 第一次调用
+
+在相邻的 Rust 项目中按 [README](../README.md) 配置本地路径依赖。
+Rust 原始字符串 `r"\sqrt{x}"` 中只写一个反斜杠，普通字符串写成 `"\\sqrt{x}"`。
+在 HelixTeX 仓库根目录也可以直接运行[示例程序](../examples/parse.rs)。
+下面用单引号让 POSIX shell 原样传递反斜杠。
 
 ```sh
 cargo run --locked --example parse -- '\frac{a_i}{\sqrt{b}}'
 ```
 
-根节点是 `GenFrac`。分子的 `SupSub` 包含下标，分母的 `Sqrt` 包含被开方项。
-分组可能多包一层 `OrdGroup`，可用 `ParseNode::ord_argument` 取得组内各项。
-[公开接口测试](../tests/parse.rs)展示了这种读法。
+推荐传入公式正文。解析器也接受一对外围的 `$…$` 或 `$$…$$`。
+去掉外层标记后，源码位置仍从原始输入的第一个字节算起。
+双美元符号本身不产生展示样式节点。需要显式指定样式时写 `\displaystyle`。
+空输入、纯空白或只有注释的输入得到空列表。
 
-## 命令和环境
+## 从分式读到下标
 
-[命令清单](../src/commands.txt)列出公开的字母命令名，省略开头的反斜杠。
-名称区分大小写，`\alphaExtra` 会作为一个完整的名称检查。
-未转义的百分号到行尾是注释，`\%` 表示百分号。
-[入口检查](../src/registry.rs)在内置宏展开前执行。添加内部模板不会自动开放同名命令。
-正文排版、用户定义的宏和化学记号命令不在支持范围内。
+上例的顶层列表只有一个 `GenFrac`。下面省略模式、位置和默认值，只画出与参数归属有关的字段。
 
-矩阵用 `&` 分列、`\\` 分行，例如 `\begin{matrix}a&b\\c&d\end{matrix}`。
-环境名必须成对匹配。可用环境见[环境表](../src/environments.rs)。
-多行下标可以写成 `\sum_{\substack{i=1\\j=2}} a_{ij}`。`\substack` 只接受一列，
-两行在语法树中组成一个 `Array`。离开矩阵类环境或 `\substack` 的参数后，`\\` 会报错。
-`subarray` 不在公开环境清单中。
+```text
+GenFrac
+├─ numer → OrdGroup
+│  └─ SupSub
+│     ├─ base → MathOrd "a"
+│     └─ sub  → MathOrd "i"
+└─ denom → OrdGroup
+   └─ Sqrt
+      └─ body → OrdGroup
+         └─ MathOrd "b"
+```
 
-### 运算符、分式和定界符
+匹配 `as_slice()` 可以借用子节点。这里检查分子里的下标，匹配完成后仍可继续读分母。
 
-`\limits` 和 `\nolimits` 控制运算符上下标的位置。例如 `\sum\limits_{i=1}^n` 在求和号上方和下方放置上下标。
-`x\limits` 和 `3\nolimits_2` 缺少运算符，诊断指向控制命令。
+```rust
+use helixtex::{parse, ParseNode as N};
 
-`\genfrac{左}{右}{线宽}{样式}{分子}{分母}` 的左右参数各接受一个定界符。
-空组或句点省略该侧。线宽留空时使用默认横线，`0pt` 省略横线。
-样式留空时继承外层样式，数字 0、1、2、3 依次指定展示、行内、脚本和二级脚本样式。
-例如 `\genfrac{[}{]}{0pt}{2}{a}{b}` 用方括号包住没有横线的分式。
-`\left`、`\middle`、`\right` 与 `\big` 系列也检查定界符。`\left⟨x\right⟩` 可以直接写 Unicode 尖括号。
+let tree = parse(r"\frac{a_i}{\sqrt{b}}").unwrap();
+let [N::GenFrac { numer, denom, .. }] = tree.as_slice() else {
+    panic!("Expected a fraction");
+};
+let N::OrdGroup { body, .. } = numer.as_ref() else {
+    panic!("Expected a numerator group");
+};
+let [N::SupSub { base: Some(base), sub: Some(sub), .. }] = body.as_slice() else {
+    panic!("Expected a subscript");
+};
+assert_eq!(base.symbol_text(), Some("a"));
+assert_eq!(sub.symbol_text(), Some("i"));
+assert!(matches!(denom.as_ref(), N::OrdGroup { body, .. }
+    if matches!(body.as_slice(), [N::Sqrt { .. }])));
+```
 
-## 错误和限制
+需要取得所有权时，`ParseNode::ord_argument` 解开一层 `OrdGroup`，其余节点放入单元素列表。
+`normalize_argument` 只解开恰好含一项的组。`symbol_text()` 读取符号节点的内容，
+遇到分式等结构节点返回 `None`。遍历复合公式时按[节点类型](../src/parse_node.rs)分别读取子项。
 
-未知命令的诊断指向反斜杠，按 UTF-8 字节从 0 开始计数。
-例如 `α+\unknown` 中的反斜杠在位置 3。部分环境错误和资源超限错误没有位置。
-语法树上的 `loc` 可以为空，不能假定展开后的每个节点都有对应的源码区间。
+| 输入 | 先读哪个字段 | 容易遗漏的情况 |
+| --- | --- | --- |
+| `x_i^2` | `SupSub.base`、`sub`、`sup` | `_i` 可以没有底数，三个字段分别可选 |
+| `\sqrt[3]{x}` | `Sqrt.index`、`body` | 省略方括号时 `index` 为 `None` |
+| `\dfrac{a}{b}` | `Styling.body` | 显式样式包在 `GenFrac` 外面 |
+| `\begin{pmatrix}a&b\end{pmatrix}` | `LeftRight.body` | 圆括号内是 `Array`，各行长度可不同 |
+| `\R` | `Font.body` | 展开后读到 `R`，原来的命令名要从输入取回 |
 
-[深度和工作量检查](../src/stack_safety.rs)限制输入嵌套为 32 层，工作量为 65,536 单位。
-矩阵按补齐后的列数计算，重复加粗也计入工作量。
+## 定位源码和诊断
 
-每条公式最多展开 1,000 次内置宏，展开时另计复制和新建的词元与字节。
-[测试说明](TESTING.md)列出回归测试和覆盖率复测方法。
+`SourceLocation` 的 `start..end` 是左闭右开的 UTF-8 字节区间。将它用于传给 `parse` 的原字符串。
+下面的 `α` 占两个字节，开头的空格和美元符号也计入位置。
+
+```rust
+use helixtex::{parse, ParseNode};
+
+let input = " $α+x$ ";
+let nodes = parse(input).unwrap();
+let ParseNode::MathOrd { loc: Some(span), .. } = &nodes[0] else {
+    panic!("Expected a source span");
+};
+assert_eq!(input.get(span.start..span.end), Some("α"));
+assert_eq!((span.start, span.end), (2, 4));
+```
+
+`loc` 可以为空。内置模板生成的符号若有位置，区间指向调用命令。
+例如 `\iff` 展开出的长箭头指回 `\iff`，`\Braket{x|\R|β}` 中的 `x` 和 `β` 仍各有自己的位置。
+多个节点可以共享一个区间。若要原样保存公式，调用方还需保留输入字符串。
+
+`parse` 的错误类型是 `String`。库还导出了 `ParseError` 和 `ParseResult`，
+但这个入口不会返回带 `loc` 字段的结构化错误。消息适合直接展示，部分错误没有位置。
+
+| 输入 | 诊断线索 | 修改方式 |
+| --- | --- | --- |
+| `α+\unknown` | `position 3` 指向反斜杠 | 核对命令清单和大小写 |
+| `\sqrt}` | `position 5` 指向多余的右花括号 | 补全被开方项，如 `\sqrt{x}` |
+| `x^2^3` | `Double superscript` | 按含义改成 `x^{23}` 或 `x^{2^3}` |
+| `x\limits` | `require an operator` | 将控制命令跟在 `\sum` 等运算符后 |
+| `\begin{cases}x\end{matrix}` | `Mismatched` | 结束环境名改为 `cases` |
+
+## 每条公式的资源限制
+
+| 检查项 | 上限 | 计数范围 |
+| --- | ---: | --- |
+| 嵌套深度 | 32 层 | 分组、参数、组合重音等共用深度预算，返回上一层后释放 |
+| 内置宏展开 | 1,000 次 | 包括宏内部调用的其他宏 |
+| 展开时新建或复制的词元 | 100,000 个 | 同一条公式内累计 |
+| 展开时新建或复制的文本 | 8 MiB | 按 UTF-8 字节累计 |
+| 排版工作量估计 | 65,536 单位 | 节点、矩阵补齐的空单元格和横线等，嵌套 `\pmb` 会放大计数 |
+
+例如一行很宽、其余行很短的矩阵，按最宽行补齐后也可能超限。
+[展开预算](../src/macro_expander/budget.rs)和[语法树检查](../src/stack_safety.rs)分别计数。
+它们没有约束整个进程的内存和运行时间。接收外部输入时，宿主还应根据使用场景限制请求大小。
+
+[测试说明](TESTING.md)列出回归用例和复测方法。[发布核对](RELEASE_PLAN.md)说明怎样验证打包后的独立调用方。

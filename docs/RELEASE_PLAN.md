@@ -14,7 +14,8 @@ cargo package --locked
 sh tools/consumer.sh
 ```
 
-`tools/consumer.sh`在临时目录中用打包产物编译独立调用方，核对命令清单和许可证。
+`tools/consumer.sh` 在临时目录中用打包产物编译独立调用方，核对命令清单和许可证，
+并编译运行[接入指南](GUIDE.md)中的 Rust 示例。
 `release.toml`更新 README 和 CHANGELOG。发布前检查版本、日期与标签计划。
 只在获得授权后执行发布。标签工作流核对注册表压缩包中的提交号，使用变更记录生成发布说明。
 HelixLang 的依赖更新在它自己的仓库中处理。

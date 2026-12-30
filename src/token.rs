@@ -1,7 +1,11 @@
-/// Source location of a token in the original LaTeX string.
+/// A half-open UTF-8 byte range in the original input, including any padding.
+/// Use `input.get(span.start..span.end)` to retrieve the source fragment.
+/// Generated symbols may share the location of their macro invocation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceLocation {
+    /// First byte of the fragment.
     pub start: usize,
+    /// First byte after the fragment.
     pub end: usize,
 }
 

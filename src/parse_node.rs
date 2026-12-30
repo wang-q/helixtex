@@ -49,12 +49,32 @@ pub enum AlignType {
     Separator,
 }
 
-/// The main AST node type. Each variant corresponds to a KaTeX ParseNode type.
+/// One node in the owned syntax tree returned by [`crate::parse`].
+///
+/// Pattern-match on the variant to read its children. The optional `loc`
+/// field refers to the original input, even after macro expansion. Structural
+/// nodes may have no source range. A node's [`Self::symbol_text`] can differ
+/// from its source spelling.
+///
+/// # Examples
+///
+/// ```
+/// use helixtex::{parse, ParseNode as N};
+///
+/// let tree = parse(r"x_i^2")?;
+/// let [N::SupSub { base: Some(base), sub: Some(sub), sup: Some(sup), .. }]
+///     = tree.as_slice() else { panic!("Expected both scripts") };
+/// assert_eq!(base.symbol_text(), Some("x"));
+/// assert_eq!(sub.symbol_text(), Some("i"));
+/// assert_eq!(sup.symbol_text(), Some("2"));
+/// # Ok::<(), String>(())
+/// ```
 #[derive(Debug, Clone)]
 pub enum ParseNode {
     // =========================================================================
     // Symbol-based nodes (from symbols.js lookup in Parser.parseSymbol)
     // =========================================================================
+    /// A symbol whose family determines surrounding math spacing.
     Atom {
         mode: Mode,
         family: AtomFamily,
@@ -95,6 +115,7 @@ pub enum ParseNode {
     // =========================================================================
     // Structural nodes
     // =========================================================================
+    /// A group of expressions. An explicit empty group has an empty body.
     OrdGroup {
         mode: Mode,
         body: Vec<ParseNode>,
@@ -102,6 +123,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// Scripts on a common base. A leading script such as `_i` has no base.
     SupSub {
         mode: Mode,
         base: Option<Box<ParseNode>>,
@@ -113,6 +135,7 @@ pub enum ParseNode {
     // =========================================================================
     // Function-generated nodes
     // =========================================================================
+    /// A fraction, binomial or infix fraction. Explicit styles wrap this in [`Self::Styling`].
     GenFrac {
         mode: Mode,
         continued: bool,
@@ -125,6 +148,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A radical with an optional index and a required radicand.
     Sqrt {
         mode: Mode,
         body: Box<ParseNode>,
@@ -150,6 +174,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A built-in operator or a group treated as an operator.
     Op {
         mode: Mode,
         limits: bool,
@@ -162,6 +187,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// An operator name built from expressions, possibly expanded from a macro.
     OperatorName {
         mode: Mode,
         body: Vec<ParseNode>,
@@ -171,6 +197,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A requested math font applied to a subtree.
     Font {
         mode: Mode,
         font: String,
@@ -200,6 +227,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A pair of scalable delimiters. A dot hides the corresponding side.
     LeftRight {
         mode: Mode,
         body: Vec<ParseNode>,
@@ -214,6 +242,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// A delimiter inside the enclosing [`Self::LeftRight`] pair.
     Middle {
         mode: Mode,
         delim: String,
@@ -274,6 +303,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// Rows of cells. Preserve uneven row lengths and explicit empty cells.
     Array {
         mode: Mode,
         body: Vec<Vec<ParseNode>>,
@@ -335,6 +365,7 @@ pub enum ParseNode {
         loc: Option<SourceLocation>,
     },
 
+    /// Four alternatives in display, text, script and scriptscript order.
     MathChoice {
         mode: Mode,
         display: Vec<ParseNode>,
