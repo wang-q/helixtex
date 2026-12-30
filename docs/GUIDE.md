@@ -18,11 +18,14 @@ cargo run --locked --example parse -- '\frac{a_i}{\sqrt{b}}'
 [命令清单](../src/commands.txt)列出公开的字母命令名，省略开头的反斜杠。
 名称区分大小写，`\alphaExtra` 会作为一个完整的名称检查。
 未转义的百分号到行尾是注释，`\%` 表示百分号。
-[入口检查](../src/check.rs)在内置宏展开前执行。添加内部模板不会自动开放同名命令。
+[入口检查](../src/registry.rs)在内置宏展开前执行。添加内部模板不会自动开放同名命令。
 正文排版、用户定义的宏和化学记号命令不在支持范围内。
 
 矩阵用 `&` 分列、`\\` 分行，例如 `\begin{matrix}a&b\\c&d\end{matrix}`。
-环境名必须成对匹配，环境外的换行命令报错。可用环境见[环境表](../src/environments.rs)。
+环境名必须成对匹配。可用环境见[环境表](../src/environments.rs)。
+多行下标可以写成 `\sum_{\substack{i=1\\j=2}} a_{ij}`。`\substack` 只接受一列，
+两行在语法树中组成一个 `Array`。离开矩阵类环境或 `\substack` 的参数后，`\\` 会报错。
+`subarray` 不在公开环境清单中。
 
 ### 运算符、分式和定界符
 

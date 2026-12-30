@@ -12,3 +12,7 @@
   Unicode scripts. Retain outer accents on bases with combining marks.
 - Exercise every public command in context and add regression tests for
   formula structure, Unicode mappings, diagnostics and resource limits.
+- Group command handlers by family and describe arguments with typed
+  signatures. Parse infix fractions and closing delimiters directly.
+- Allow multiline single-column subscripts with \substack outside
+  matrices while keeping row breaks scoped to their containing array.

@@ -90,3 +90,55 @@ fn matrix_fences_and_column_alignment() {
         }
     }
 }
+
+#[test]
+fn substack_accepts_rows_only_inside_its_argument() {
+    let N::SupSub { sub: Some(sub), .. } = one(r"\sum_{\substack{i=1\\j=2}}") else {
+        panic!()
+    };
+    let nodes = N::ord_argument(*sub);
+    let [
+        N::Array {
+            body,
+            cols: Some(cols),
+            ..
+        },
+    ] = nodes.as_slice()
+    else {
+        panic!("{nodes:?}")
+    };
+    assert_eq!(body.iter().map(Vec::len).collect::<Vec<_>>(), [1, 1]);
+    assert_eq!(cols[0].align.as_deref(), Some("c"));
+    for input in [
+        r"\substack{x\\y}\\z",
+        r"x\\\substack{y\\z}",
+        r"\frac{x\\y}{z}",
+        r"\substack{x&y}",
+        r"\begin{subarray}x\\y\end{subarray}",
+    ] {
+        assert!(parse(input).is_err(), "{input}");
+    }
+}
+
+#[test]
+fn nested_row_contexts_restore_their_own_boundaries() {
+    let valid = r"\begin{aligned}x&=\sum_{\substack{i\\j}} a_{ij}\\y&=\begin{matrix}u\\v\end{matrix}\end{aligned}";
+    let N::Array { body, .. } = one(valid) else {
+        panic!()
+    };
+    assert_eq!(body.iter().map(Vec::len).collect::<Vec<_>>(), [2, 2]);
+    for bad in [
+        r"\substack{x\\y}\end{matrix}",
+        r"\begin{matrix}\substack{x\end{matrix}}",
+        r"\begin{matrix}x\end{matrix}\\",
+        r"\substack{i\\j&k}",
+        r"\end{matrix}",
+        r"\substack{\begin{matrix}x}",
+    ] {
+        assert!(parse(bad).is_err(), "{bad}");
+    }
+    for (open, close) in [(r"\substack{", "}"), (r"\begin{matrix}", r"\end{matrix}")] {
+        let nested = format!("{}x{}", open.repeat(40), close.repeat(40));
+        assert!(parse(&nested).unwrap_err().contains("Recursion limit"));
+    }
+}

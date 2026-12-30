@@ -1,11 +1,9 @@
+use crate::registry::{ArgType, FunctionContext, FunctionSpec, define};
+use crate::{ParseNode, ParseResult};
 use std::collections::HashMap;
 
-use crate::error::ParseResult;
-use crate::functions::{FunctionContext, FunctionSpec, define_function_full};
-use crate::parse_node::ParseNode;
-
-pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
-    define_function_full(
+pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
+    define(
         map,
         &[
             "\\mathord",
@@ -16,31 +14,18 @@ pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
             "\\mathpunct",
             "\\mathinner",
         ],
-        "mclass",
-        1,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        true,
-        handle_mclass,
+        FunctionSpec::new(&[ArgType::Primitive], handle_mclass),
     );
 
-    define_function_full(
+    define(
         map,
         &["\\stackrel", "\\overset", "\\underset"],
-        "mclass",
-        2,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        false,
-        handle_stackrel,
+        FunctionSpec::new(&[ArgType::Original, ArgType::Original], handle_stackrel),
+    );
+    define(
+        map,
+        &["\\pmb"],
+        FunctionSpec::new(&[ArgType::Original], handle_pmb).in_text(),
     );
 }
 
@@ -125,6 +110,21 @@ fn handle_stackrel(
         mclass,
         body: vec![supsub],
         is_character_box: false,
+        loc: None,
+    })
+}
+
+fn handle_pmb(
+    ctx: &mut FunctionContext,
+    args: Vec<ParseNode>,
+    _opt_args: Vec<Option<ParseNode>>,
+) -> ParseResult<ParseNode> {
+    let body = args.into_iter().next().unwrap();
+
+    Ok(ParseNode::Pmb {
+        mode: ctx.parser.mode,
+        mclass: binrel_class(&body),
+        body: ParseNode::ord_argument(body),
         loc: None,
     })
 }

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use crate::symbols_data;
+mod data;
 
 /// A symbol's mode in TeX.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -98,9 +98,9 @@ struct SymbolMaps {
 fn symbol_maps() -> &'static SymbolMaps {
     static MAPS: OnceLock<SymbolMaps> = OnceLock::new();
     MAPS.get_or_init(|| {
-        let mut by_name = HashMap::with_capacity(symbols_data::SYMBOLS.len());
-        let mut by_codepoint = HashMap::with_capacity(symbols_data::SYMBOLS.len());
-        for (i, &(name, mode, _, _, cp)) in symbols_data::SYMBOLS.iter().enumerate() {
+        let mut by_name = HashMap::with_capacity(data::SYMBOLS.len());
+        let mut by_codepoint = HashMap::with_capacity(data::SYMBOLS.len());
+        for (i, &(name, mode, _, _, cp)) in data::SYMBOLS.iter().enumerate() {
             by_name.entry((mode, name)).or_insert(i);
             if let Some(ch) = cp {
                 by_codepoint.entry((mode, ch)).or_insert(i);
@@ -114,7 +114,7 @@ fn symbol_maps() -> &'static SymbolMaps {
 }
 
 fn entry_to_info(idx: usize, mode: Mode) -> SymbolInfo {
-    let (n, _, f, g, cp) = symbols_data::SYMBOLS[idx];
+    let (n, _, f, g, cp) = data::SYMBOLS[idx];
     SymbolInfo {
         name: n,
         mode,

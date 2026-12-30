@@ -66,8 +66,6 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
             ("\\mathstrut", "\\vphantom{(}"),
             // ── Bbbk ──
             ("\\Bbbk", "\\Bbb{k}"),
-            // ── substack ──
-            ("\\substack", "\\begin{subarray}#1\\end{subarray}"),
             // Fixed left scripts reserve the wider of the two scripts.
             (
                 "\\leftscripts",
@@ -376,7 +374,7 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
                     .depth_budget
                     .enter()
                     .map_err(|_| ParseError::recursion_limit_exceeded())?;
-                me.expand_once(false)?;
+                me.expand_once()?;
                 let next = me.future().text.clone();
                 lex_string_to_stack_tokens(contextual_dots_for(&next), &me.allocation_budget)
             }),
@@ -447,3 +445,134 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
         map
     },
 );
+
+fn dotsc_space_after(next: &str) -> bool {
+    matches!(
+        next,
+        ")" | "]"
+            | "\\rbrack"
+            | "\\}"
+            | "\\rbrace"
+            | "\\rangle"
+            | "\\rceil"
+            | "\\rfloor"
+            | "\\rgroup"
+            | "\\rmoustache"
+            | "\\right"
+            | "\\bigr"
+            | "\\biggr"
+            | "\\Bigr"
+            | "\\Biggr"
+            | "$"
+            | ";"
+            | "."
+    )
+}
+
+fn dotso_space_after(next: &str) -> bool {
+    next == "," || dotsc_space_after(next)
+}
+
+fn contextual_dots_for(next: &str) -> &'static str {
+    if next == "," {
+        "\\dotsc"
+    } else if matches!(
+        next,
+        "\\not"
+            | "+"
+            | "="
+            | "<"
+            | ">"
+            | "-"
+            | "*"
+            | ":"
+            | "\\DOTSB"
+            | "\\coprod"
+            | "\\bigvee"
+            | "\\bigwedge"
+            | "\\biguplus"
+            | "\\bigcap"
+            | "\\bigcup"
+            | "\\prod"
+            | "\\sum"
+            | "\\bigotimes"
+            | "\\bigoplus"
+            | "\\bigodot"
+            | "\\bigsqcup"
+            | "\\And"
+            | "\\longrightarrow"
+            | "\\Longrightarrow"
+            | "\\longleftarrow"
+            | "\\Longleftarrow"
+            | "\\longleftrightarrow"
+            | "\\Longleftrightarrow"
+            | "\\mapsto"
+            | "\\longmapsto"
+            | "\\hookrightarrow"
+            | "\\doteq"
+            | "\\mathbin"
+            | "\\mathrel"
+            | "\\relbar"
+            | "\\Relbar"
+            | "\\xrightarrow"
+            | "\\xleftarrow"
+    ) || next.starts_with("\\not")
+        || crate::symbols::get_symbol(next, crate::symbols::Mode::Math).is_some_and(|symbol| {
+            matches!(
+                symbol.group,
+                crate::symbols::Group::Bin | crate::symbols::Group::Rel
+            )
+        })
+    {
+        "\\dotsb"
+    } else if matches!(
+        next,
+        "\\DOTSI" | "\\int" | "\\oint" | "\\iint" | "\\iiint" | "\\iiiint" | "\\idotsint"
+    ) {
+        "\\dotsi"
+    } else if next == "\\DOTSX" {
+        "\\dotsx"
+    } else {
+        "\\dotso"
+    }
+}
+
+impl MacroExpander<'_> {
+    fn expand_braket(&mut self, first_only: bool) -> ParseResult<Vec<Token>> {
+        let mut args = self.consume_args(4)?.into_iter();
+        let left = args.next().unwrap();
+        let middle = args.next().unwrap();
+        let double = args.next().unwrap();
+        let right = args.next().unwrap();
+        let content = self.consume_arg(None)?.tokens;
+        let mut iter = content.into_iter().rev().peekable();
+        let mut out = Vec::new();
+        let mut depth = 0i32;
+        let mut replaced = false;
+        while let Some(t) = iter.next() {
+            if t.text == "{" {
+                depth += 1;
+            } else if t.text == "}" {
+                depth -= 1;
+            } else if depth == 0 && t.text == "|" && !(first_only && replaced) {
+                let replacement =
+                    if !double.is_empty() && iter.peek().is_some_and(|t| t.text == "|") {
+                        iter.next();
+                        &double
+                    } else {
+                        &middle
+                    };
+                self.allocation_budget
+                    .charge(token_cost(replacement), "braket replacement")?;
+                out.extend(replacement.iter().rev().cloned());
+                replaced = true;
+                continue;
+            }
+            out.push(t);
+        }
+        let mut to_expand = right;
+        to_expand.extend(out.into_iter().rev());
+        to_expand.extend(left);
+        self.expand_tokens(to_expand)
+    }
+}

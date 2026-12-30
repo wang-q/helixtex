@@ -1,6 +1,6 @@
 //! Borrowed macro templates: count copies before creating output tokens.
+use super::budget::{Cost, ExpansionBudget};
 use crate::ParseResult;
-use crate::expansion_budget::{Cost, ExpansionBudget};
 
 use crate::{Lexer, Token};
 

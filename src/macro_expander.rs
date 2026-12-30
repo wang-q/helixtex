@@ -1,4 +1,5 @@
-use crate::expansion_budget::{Cost, ExpansionBudget};
+mod budget;
+use budget::{Cost, ExpansionBudget};
 
 mod template;
 use template::{Template, token_cost};
@@ -7,12 +8,7 @@ use crate::Lexer;
 use crate::token::{SourceLocation, Token};
 
 use crate::error::{ParseError, ParseResult};
-use crate::functions::FUNCTIONS;
 use crate::stack_safety::DepthBudget;
-
-/// Commands that act like macros but aren't defined as a macro, function, or symbol.
-/// Used in `is_defined`.
-pub static IMPLICIT_COMMANDS: &[&str] = &["^", "_", "\\limits", "\\nolimits"];
 
 /// Handler type for function-based macros.
 /// Takes the MacroExpander mutably and returns tokens to push onto the stack.
@@ -73,97 +69,6 @@ fn lex_string_to_stack_tokens(text: &str, budget: &ExpansionBudget) -> ParseResu
     Ok(tokens)
 }
 
-fn dotsc_space_after(next: &str) -> bool {
-    matches!(
-        next,
-        ")" | "]"
-            | "\\rbrack"
-            | "\\}"
-            | "\\rbrace"
-            | "\\rangle"
-            | "\\rceil"
-            | "\\rfloor"
-            | "\\rgroup"
-            | "\\rmoustache"
-            | "\\right"
-            | "\\bigr"
-            | "\\biggr"
-            | "\\Bigr"
-            | "\\Biggr"
-            | "$"
-            | ";"
-            | "."
-    )
-}
-
-fn dotso_space_after(next: &str) -> bool {
-    next == "," || dotsc_space_after(next)
-}
-
-fn contextual_dots_for(next: &str) -> &'static str {
-    if next == "," {
-        "\\dotsc"
-    } else if matches!(
-        next,
-        "\\not"
-            | "+"
-            | "="
-            | "<"
-            | ">"
-            | "-"
-            | "*"
-            | ":"
-            | "\\DOTSB"
-            | "\\coprod"
-            | "\\bigvee"
-            | "\\bigwedge"
-            | "\\biguplus"
-            | "\\bigcap"
-            | "\\bigcup"
-            | "\\prod"
-            | "\\sum"
-            | "\\bigotimes"
-            | "\\bigoplus"
-            | "\\bigodot"
-            | "\\bigsqcup"
-            | "\\And"
-            | "\\longrightarrow"
-            | "\\Longrightarrow"
-            | "\\longleftarrow"
-            | "\\Longleftarrow"
-            | "\\longleftrightarrow"
-            | "\\Longleftrightarrow"
-            | "\\mapsto"
-            | "\\longmapsto"
-            | "\\hookrightarrow"
-            | "\\doteq"
-            | "\\mathbin"
-            | "\\mathrel"
-            | "\\relbar"
-            | "\\Relbar"
-            | "\\xrightarrow"
-            | "\\xleftarrow"
-    ) || next.starts_with("\\not")
-        || crate::symbols::get_symbol(next, crate::symbols::Mode::Math).is_some_and(|symbol| {
-            matches!(
-                symbol.group,
-                crate::symbols::Group::Bin | crate::symbols::Group::Rel
-            )
-        })
-    {
-        "\\dotsb"
-    } else if matches!(
-        next,
-        "\\DOTSI" | "\\int" | "\\oint" | "\\iint" | "\\iiint" | "\\iiiint" | "\\idotsint"
-    ) {
-        "\\dotsi"
-    } else if next == "\\DOTSX" {
-        "\\dotsx"
-    } else {
-        "\\dotso"
-    }
-}
-
 impl<'a> MacroExpander<'a> {
     pub(crate) fn new_with_budget(input: &'a str, depth_budget: DepthBudget) -> Self {
         Self {
@@ -201,7 +106,7 @@ impl<'a> MacroExpander<'a> {
                 if self.stack.is_empty() {
                     break;
                 }
-                let expanded = self.expand_once(false)?;
+                let expanded = self.expand_once()?;
                 if !expanded && let Some(tok) = self.stack.pop() {
                     if tok.is_eof() {
                         break;
@@ -255,17 +160,11 @@ impl<'a> MacroExpander<'a> {
     }
 
     /// Expand the next token once, charging only newly constructed output.
-    fn expand_once(&mut self, expandable_only: bool) -> ParseResult<bool> {
+    fn expand_once(&mut self) -> ParseResult<bool> {
         let top_token = self.pop_token();
         let name = &top_token.text;
         let def = BUILTINS.get(name.as_str());
         let Some(def) = def else {
-            if expandable_only && name.starts_with('\\') && !self.is_defined(name) {
-                return Err(ParseError::new(
-                    format!("Undefined control sequence: {}", name),
-                    Some(&top_token),
-                ));
-            }
             self.push_token(top_token);
             return Ok(false);
         };
@@ -290,44 +189,6 @@ impl<'a> MacroExpander<'a> {
         Ok(true)
     }
 
-    fn expand_braket(&mut self, first_only: bool) -> ParseResult<Vec<Token>> {
-        let mut args = self.consume_args(4)?.into_iter();
-        let left = args.next().unwrap();
-        let middle = args.next().unwrap();
-        let double = args.next().unwrap();
-        let right = args.next().unwrap();
-        let content = self.consume_arg(None)?.tokens;
-        let mut iter = content.into_iter().rev().peekable();
-        let mut out = Vec::new();
-        let mut depth = 0i32;
-        let mut replaced = false;
-        while let Some(t) = iter.next() {
-            if t.text == "{" {
-                depth += 1;
-            } else if t.text == "}" {
-                depth -= 1;
-            } else if depth == 0 && t.text == "|" && !(first_only && replaced) {
-                let replacement =
-                    if !double.is_empty() && iter.peek().is_some_and(|t| t.text == "|") {
-                        iter.next();
-                        &double
-                    } else {
-                        &middle
-                    };
-                self.allocation_budget
-                    .charge(token_cost(replacement), "braket replacement")?;
-                out.extend(replacement.iter().rev().cloned());
-                replaced = true;
-                continue;
-            }
-            out.push(t);
-        }
-        let mut to_expand = right;
-        to_expand.extend(out.into_iter().rev());
-        to_expand.extend(left);
-        self.expand_tokens(to_expand)
-    }
-
     fn lexer_catcode(&self, ch: char) -> u8 {
         self.lexer.get_catcode(ch)
     }
@@ -350,7 +211,7 @@ impl<'a> MacroExpander<'a> {
     /// Recursively expand the next token until a non-expandable token is found.
     pub fn expand_next_token(&mut self) -> ParseResult<Token> {
         loop {
-            let expanded = self.expand_once(false)?;
+            let expanded = self.expand_once()?;
             if !expanded {
                 return Ok(self.stack.pop().unwrap());
             }
@@ -463,24 +324,10 @@ impl<'a> MacroExpander<'a> {
             Ok(Some(result))
         }
     }
-
-    /// Check if a command name is currently defined.
-    pub fn is_defined(&self, name: &str) -> bool {
-        BUILTINS.contains_key(name)
-            || FUNCTIONS.contains_key(name)
-            || is_known_symbol(name)
-            || IMPLICIT_COMMANDS.contains(&name)
-    }
 }
 
 pub struct ConsumedArg {
     pub tokens: Vec<Token>,
     pub start: Token,
     pub end: Token,
-}
-
-fn is_known_symbol(name: &str) -> bool {
-    use crate::symbols;
-    symbols::get_symbol(name, symbols::Mode::Math).is_some()
-        || symbols::get_symbol(name, symbols::Mode::Text).is_some()
 }

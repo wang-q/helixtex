@@ -1,12 +1,10 @@
+use crate::registry::{ArgType, FunctionContext, FunctionSpec, define};
+use crate::{ParseNode, ParseResult};
 use std::collections::HashMap;
 
-use crate::error::ParseResult;
-use crate::functions::{FunctionContext, FunctionSpec, define_function_full};
-use crate::parse_node::ParseNode;
-
-pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
+pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
     // Limits, symbols (big operators) — includes single-char Unicode equivalents
-    define_function_full(
+    define(
         map,
         &[
             "\\coprod",
@@ -36,20 +34,11 @@ pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
             "\u{2A04}",
             "\u{2A06}",
         ],
-        "op",
-        0,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        false,
-        handle_op_symbol_limits,
+        FunctionSpec::new(&[], handle_op_symbol_limits),
     );
 
     // No limits, not symbols (trig/log functions)
-    define_function_full(
+    define(
         map,
         &[
             "\\arcsin", "\\arccos", "\\arctan", "\\arctg", "\\arcctg", "\\arg", "\\ch", "\\cos",
@@ -57,69 +46,38 @@ pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
             "\\dim", "\\exp", "\\hom", "\\ker", "\\lg", "\\ln", "\\log", "\\sec", "\\sin",
             "\\sinh", "\\sh", "\\tan", "\\tanh", "\\tg", "\\th",
         ],
-        "op",
-        0,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        false,
-        handle_op_text_nolimits,
+        FunctionSpec::new(&[], handle_op_text_nolimits),
     );
 
     // Limits, not symbols (det, gcd, lim, etc.)
-    define_function_full(
+    define(
         map,
         &[
             "\\det", "\\gcd", "\\inf", "\\lim", "\\max", "\\min", "\\Pr", "\\sup",
         ],
-        "op",
-        0,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        false,
-        handle_op_text_limits,
+        FunctionSpec::new(&[], handle_op_text_limits),
     );
 
     // No limits, symbols (integrals) — including single-char Unicode equivalents.
-    define_function_full(
+    define(
         map,
         &[
             "\\int", "\\iint", "\\iiint", "\\oint", "\\oiint", "\\oiiint", "\u{222B}", "\u{222C}",
             "\u{222D}", "\u{222E}", "\u{222F}", "\u{2230}",
         ],
-        "op",
-        0,
-        0,
-        None,
-        true, // allowed_in_argument
-        false,
-        true,
-        false,
-        false,
-        handle_op_symbol_nolimits,
+        FunctionSpec::new(&[], handle_op_symbol_nolimits).as_argument(),
     );
 
     // \mathop
-    define_function_full(
+    define(
         map,
         &["\\mathop"],
-        "op",
-        1,
-        0,
-        None,
-        false,
-        false,
-        true,
-        false,
-        true, // primitive
-        handle_mathop,
+        FunctionSpec::new(&[ArgType::Primitive], handle_mathop),
+    );
+    define(
+        map,
+        &["\\operatorname@", "\\operatornamewithlimits"],
+        FunctionSpec::new(&[ArgType::Original], handle_operatorname),
     );
 }
 
@@ -246,6 +204,25 @@ fn handle_mathop(
         symbol: false,
         name: None,
         body: Some(body),
+        loc: None,
+    })
+}
+
+fn handle_operatorname(
+    ctx: &mut FunctionContext,
+    args: Vec<ParseNode>,
+    _opt_args: Vec<Option<ParseNode>>,
+) -> ParseResult<ParseNode> {
+    let body = ParseNode::ord_argument(args.into_iter().next().unwrap());
+
+    let always_handle_sup_sub = ctx.func_name == "\\operatornamewithlimits";
+
+    Ok(ParseNode::OperatorName {
+        mode: ctx.parser.mode,
+        body,
+        always_handle_sup_sub,
+        limits: false,
+        parent_is_sup_sub: false,
         loc: None,
     })
 }

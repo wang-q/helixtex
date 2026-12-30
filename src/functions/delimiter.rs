@@ -1,9 +1,6 @@
+use crate::registry::{ArgType, FunctionContext, FunctionSpec, define};
+use crate::{ParseError, ParseNode, ParseResult};
 use std::collections::HashMap;
-
-use crate::error::{ParseError, ParseResult};
-use crate::functions::{ArgType, FunctionContext, FunctionSpec, define_function_full};
-use crate::parse_node::ParseNode;
-
 struct DelimInfo {
     mclass: &'static str,
     size: u8,
@@ -79,23 +76,25 @@ fn delim_info(name: &str) -> Option<DelimInfo> {
     }
 }
 
-pub fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
-    define_function_full(
+pub(super) fn register(map: &mut HashMap<&'static str, FunctionSpec>) {
+    define(
         map,
         &[
             "\\bigl", "\\Bigl", "\\biggl", "\\Biggl", "\\bigr", "\\Bigr", "\\biggr", "\\Biggr",
             "\\bigm", "\\Bigm", "\\biggm", "\\Biggm", "\\big", "\\Big", "\\bigg", "\\Bigg",
         ],
-        "delimsizing",
-        1,
-        0,
-        Some(vec![ArgType::Primitive]),
-        false,
-        false,
-        true,
-        false,
-        false,
-        handle_delimsizing,
+        FunctionSpec::new(&[ArgType::Delimiter], handle_delimsizing),
+    );
+    define(
+        map,
+        &["\\left"],
+        FunctionSpec::new(&[ArgType::Delimiter], handle_left),
+    );
+
+    define(
+        map,
+        &["\\middle"],
+        FunctionSpec::new(&[ArgType::Delimiter], handle_middle),
     );
 }
 
@@ -202,4 +201,49 @@ fn is_valid_delimiter(text: &str) -> bool {
             | "\\Updownarrow"
             | "."
     )
+}
+
+fn handle_left(
+    ctx: &mut FunctionContext,
+    args: Vec<ParseNode>,
+    _opt_args: Vec<Option<ParseNode>>,
+) -> ParseResult<ParseNode> {
+    let delim = check_delimiter(&args[0], &ctx.func_name)?;
+
+    ctx.parser.leftright_depth += 1;
+    let body = ctx.parser.parse_expression(false, None);
+    ctx.parser.leftright_depth -= 1;
+    let body = body?;
+
+    ctx.parser.expect("\\right", true)?;
+    let closing = ctx.parser.parse_delimiter_group(r"argument to '\right'")?;
+    let right = check_delimiter(&closing, r"\right")?;
+
+    Ok(ParseNode::LeftRight {
+        mode: ctx.parser.mode,
+        body,
+        left: delim,
+        right,
+        loc: None,
+    })
+}
+
+fn handle_middle(
+    ctx: &mut FunctionContext,
+    args: Vec<ParseNode>,
+    _opt_args: Vec<Option<ParseNode>>,
+) -> ParseResult<ParseNode> {
+    let delim = check_delimiter(&args[0], &ctx.func_name)?;
+
+    if ctx.parser.leftright_depth <= 0 {
+        return Err(ParseError::msg(
+            "\\middle must be within \\left and \\right",
+        ));
+    }
+
+    Ok(ParseNode::Middle {
+        mode: ctx.parser.mode,
+        delim,
+        loc: None,
+    })
 }

@@ -117,3 +117,45 @@ fn invalid_fraction_control_arguments() {
         }
     }
 }
+
+#[test]
+fn infix_scope_and_explicit_bar_width() {
+    let N::GenFrac {
+        numer,
+        denom,
+        bar_size: Some(width),
+        ..
+    } = one(r"{a\over b}\above 1.5pt {c\choose d}")
+    else {
+        panic!()
+    };
+    assert_eq!(width.number, 1.5);
+    assert_eq!(width.unit, "pt");
+    for side in [numer, denom] {
+        assert!(matches!(
+            N::ord_argument(*side).as_slice(),
+            [N::GenFrac { .. }]
+        ));
+    }
+    for bad in [r"x^\over y", r"\sqrt\choose", r"{a\over b\above 1pt c}"] {
+        assert!(parse(bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn scripts_cannot_attach_to_infix_commands() {
+    for op in [
+        r"\over",
+        r"\brace",
+        r"\brack",
+        r"\atop",
+        r"\choose",
+        r"\above 1pt",
+    ] {
+        for script in ["_i", "^2", "'", "²", "₁"] {
+            let input = format!("a{op} {script}");
+            assert!(parse(&input).is_err(), "{input}");
+        }
+    }
+    assert!(parse(r"a\over {}_i").is_ok());
+}

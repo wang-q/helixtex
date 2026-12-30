@@ -37,6 +37,7 @@ struct ArrayConfig {
     pub arraystretch: Option<f64>,
     pub col_separation_type: Option<String>,
     pub empty_single_row: bool,
+    pub substack: bool,
 }
 
 // ── parseArray ───────────────────────────────────────────────────────────
@@ -60,11 +61,21 @@ fn get_hlines(parser: &mut Parser) -> ParseResult<Vec<bool>> {
     Ok(hline_info)
 }
 
+pub(crate) const LINE_BREAK_ERROR: &str = r"Formulas cannot contain line breaks here; use '\\' inside a matrix, cases, aligned or substack";
+
 fn parse_array(
     parser: &mut Parser,
     config: ArrayConfig,
     style: StyleStr,
 ) -> ParseResult<ParseNode> {
+    parser.array_depth += 1;
+    let result = parse_rows(parser, config, style);
+    parser.array_depth -= 1;
+    result
+}
+
+fn parse_rows(parser: &mut Parser, config: ArrayConfig, style: StyleStr) -> ParseResult<ParseNode> {
+    let end_token = if config.substack { "EOF" } else { "\\end" };
     let arraystretch = config.arraystretch.unwrap_or(1.0);
 
     let mut row: Vec<ParseNode> = Vec::new();
@@ -94,7 +105,7 @@ fn parse_array(
 
         if next == "&" {
             parser.consume();
-        } else if next == "\\end" {
+        } else if next == end_token {
             // Keep the historical trailing-row behavior for each style.
             if !empty || style == StyleStr::Script || (body.is_empty() && config.empty_single_row) {
                 body.push(row);
@@ -106,26 +117,16 @@ fn parse_array(
             break;
         } else if next == "\\\\" {
             parser.consume();
-            let size = if parser.gullet.future().text != " " {
-                parser.parse_size_group(true)?
-            } else {
-                None
-            };
-            let gap = size.and_then(|s| {
-                if let ParseNode::Size { value, .. } = s {
-                    Some(value)
-                } else {
-                    None
-                }
-            });
-            row_gaps.push(gap);
+            row_gaps.push(parser.row_gap()?);
 
             body.push(row);
             hlines_before_row.push(get_hlines(parser)?);
             row = Vec::new();
+        } else if next == "EOF" {
+            return Err(ParseError::msg("Unclosed formula environment"));
         } else {
             return Err(ParseError::msg(format!(
-                "Expected & or \\\\ or \\cr or \\end, got '{}'",
+                "Expected & or \\\\ or {end_token}, got '{}'",
                 next
             )));
         }
@@ -349,8 +350,8 @@ fn handle_smallmatrix(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
     Ok(res)
 }
 
-// Only the built-in substack template can request this single centered column.
-pub fn handle_substack(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
+pub fn handle_substack(parser: &mut Parser) -> ParseResult<ParseNode> {
+    parser.gullet.scan_argument(false)?;
     let config = ArrayConfig {
         cols: Some(vec![AlignSpec {
             align_type: AlignType::Align,
@@ -360,13 +361,15 @@ pub fn handle_substack(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
         }]),
         hskip_before_and_after: Some(false),
         arraystretch: Some(0.5),
+        substack: true,
         ..Default::default()
     };
-    let res = parse_array(ctx.parser, config, StyleStr::Script)?;
+    let res = parse_array(parser, config, StyleStr::Script)?;
+    parser.expect("EOF", true)?;
     if let ParseNode::Array { body, .. } = &res
         && body.iter().any(|row| row.len() > 1)
     {
-        return Err(ParseError::msg("{subarray} can contain only one column"));
+        return Err(ParseError::msg("Substack can contain only one column"));
     }
     Ok(res)
 }

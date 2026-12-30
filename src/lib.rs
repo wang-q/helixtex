@@ -1,24 +1,22 @@
 #![doc = include_str!("../README.md")]
-mod accents;
-mod lexer;
-pub mod symbols;
-mod symbols_data;
-mod token;
-use lexer::Lexer;
-pub use token::{SourceLocation, Token};
 mod environments;
 mod error;
-pub(crate) mod expansion_budget;
 mod functions;
+mod lexer;
 mod macro_expander;
 pub mod parse_node;
 mod parser;
-pub(crate) mod stack_safety;
-mod unicode_sup_sub;
+mod registry;
+mod stack_safety;
+pub mod symbols;
+mod token;
+mod unicode;
 
 pub use error::{ParseError, ParseResult};
+use lexer::Lexer;
 pub use parse_node::{Mode, ParseNode};
-mod check;
+pub use token::{SourceLocation, Token};
+
 /// Parse one formula, checking commands before expanding built-in macros.
 ///
 /// Input excludes surrounding dollar signs. Positions are UTF-8 byte offsets.
@@ -32,7 +30,7 @@ mod check;
 /// # Ok::<(), String>(())
 /// ```
 pub fn parse(input: &str) -> Result<Vec<ParseNode>, String> {
-    check::check(input)?;
+    registry::check(input)?;
     parser::parse(input).map_err(|e| format!("Cannot typeset this formula: {e}"))
 }
 

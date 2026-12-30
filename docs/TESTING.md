@@ -8,9 +8,9 @@
 [位置测试](../tests/parse.rs)按原始 UTF-8 字节区间取回输入片段。
 [Unicode 测试](../tests/unicode.rs)核对组合重音的层次、上下标方向和字符顺序。
 
-[入口测试](../src/check.rs)逐条读取公开命令，为需要上下文的命令补足环境或参数，检查解析结果非空。
+[入口测试](../src/registry.rs)逐条读取公开命令，为需要上下文的命令补足环境或参数，检查解析结果非空。
 新增命令还要在对应模块写出预期节点和错误输入。
-[字符分解测试](../src/accents.rs)的期望值按 Unicode 14.0 的 NFD 分组，
+[字符分解测试](../src/unicode/accents.rs)的期望值按 Unicode 14.0 的 NFD 分组，
 另列特殊基字符与组合标记。分解表有映射的字符，未必能把每个组合标记都转成数学重音。
 
 安装了 cargo-llvm-cov 和 llvm-tools-preview 时，用下面的命令复测行覆盖率。
@@ -21,6 +21,16 @@
 cargo llvm-cov --locked --lib --tests --summary-only --fail-under-lines 95
 cargo llvm-cov report --html
 ```
+
+## 修改解析器时查哪里
+
+| 改动 | 实现位置 | 回归检查 |
+| --- | --- | --- |
+| 公开名称、参数类型和模式 | [白名单](../src/commands.txt)、[注册规则](../src/registry.rs) | 逐条解析公开命令，检查函数名是否被宏遮住 |
+| 命令行为 | [按功能分组的处理函数](../src/functions/mod.rs) | 检查节点字段、缺失参数和非法上下文 |
+| 表达式与分组 | [表达式循环](../src/parser.rs)、[参数](../src/parser/arguments.rs)、[上下标](../src/parser/atom.rs)、[符号](../src/parser/symbol.rs) | 检查中缀分式两侧、参数归属、嵌套上限和源码区间 |
+| 环境与换行 | [环境入口](../src/functions/environment.rs)、[行列解析](../src/environments.rs) | 核对嵌套环境结束后恢复外层范围 |
+| 模板与资源限制 | [展开器](../src/macro_expander.rs)、[模板](../src/macro_expander/template.rs)、[预算](../src/macro_expander/budget.rs) | 核对模板内部操作不可直接输入，超限后新公式仍可解析 |
 
 ## 参考源码
 
