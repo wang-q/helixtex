@@ -27,7 +27,7 @@ cargo llvm-cov report --html
 `cargo test --locked command_guide_examples_parse` 逐行解析[命令页](COMMANDS.md)各表第二列中用反引号括起的公式。
 新增示例时，第二列只写一条完整公式。需要检查返回的节点或报错时，在对应语法模块补断言。
 `cargo test --locked --doc` 运行 README 和公开接口的 Rust 示例。
-[发布核对](RELEASE_PLAN.md)另用独立调用方验证接入指南。
+[发布核对](RELEASE_PLAN.md)另用独立调用方验证接入指南，并将 README 的 Rust 代码块作为完整的 `main.rs` 运行。
 
 ## 两个项目共同采用的测试
 

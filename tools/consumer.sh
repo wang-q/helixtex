@@ -9,6 +9,10 @@ for file in LICENSE LICENSE-KaTeX LICENSE-RaTeX LICENSE-Unicode NOTICE src/comma
 done
 mkdir "$tmp/src"
 printf '[package]\nname="consumer"\nversion="0.1.0"\nedition="2024"\n[dependencies]\nhelixtex={path="helixtex-%s"}\n' "$version" > "$tmp/Cargo.toml"
+# Run the README as a standalone binary, without rustdoc preprocessing.
+sed -n '/^```rust$/,/^```$/ { /^```/!p; }' "$tmp/helixtex-$version/README.md" > "$tmp/src/main.rs"
+output=$(cargo run --quiet --manifest-path "$tmp/Cargo.toml" --offline)
+test "$output" = "mathord, atom, genfrac"
 # Compile the integration guide against the packaged public API.
 cp "$tmp/helixtex-$version/docs/GUIDE.md" "$tmp/GUIDE.md"
 printf '%s\n' '#![doc = include_str!("../GUIDE.md")]' > "$tmp/src/lib.rs"

@@ -6,7 +6,18 @@
 
 ## 第一次调用
 
-在相邻的 Rust 项目中按 [README](../README.md) 配置本地路径依赖。
+需要 Rust 1.97.1 或更新版本。在调用方项目根目录按来源选择一条命令。
+
+| 来源 | 安装命令 |
+| --- | --- |
+| GitHub 主分支 | `cargo add helixtex --git https://github.com/wang-q/helixtex.git` |
+| crates.io 正式版（发布后可用） | `cargo add helixtex` |
+| 与调用方项目相邻的源码目录 | `cargo add helixtex --path ../helixtex` |
+
+[README 示例](../README.md#parse-a-formula)可以直接保存为调用方的 `src/main.rs`，运行 `cargo run`。
+输出的 `mathord, atom, genfrac` 分别对应变量、等号和整个分式。
+要查当前依赖版本的接口，在调用方项目中运行 `cargo doc -p helixtex --open`。
+
 Rust 原始字符串 `r"\sqrt{x}"` 中只写一个反斜杠，普通字符串写成 `"\\sqrt{x}"`。
 在 HelixTeX 仓库根目录也可以直接运行[示例程序](../examples/parse.rs)。
 下面用单引号让 POSIX shell 原样传递反斜杠。

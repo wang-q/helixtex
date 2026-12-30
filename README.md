@@ -6,26 +6,38 @@ HelixTeX parses one mathematical TeX formula into an owned Rust syntax tree.
 It uses only the standard library. The caller chooses fonts, lays out the
 formula and draws it.
 
+## Install
+
+HelixTeX requires Rust 1.97.1 or later. To use the public repository,
+run this in your Rust project.
+
+```sh
+cargo add helixtex --git https://github.com/wang-q/helixtex.git
+```
+
+For a published release, use `cargo add helixtex` from crates.io instead.
+For a local checkout next to your project, use `cargo add helixtex --path ../helixtex`.
+
 ## Parse a formula
 
-With HelixTeX checked out next to your crate, add this entry to `Cargo.toml`.
-
-```toml
-[dependencies]
-helixtex = { path = "../helixtex" }
-```
-
-Use a Rust raw string to keep the backslashes. Each top-level expression
-returns a list of nodes, even when the formula contains a single fraction.
+Save this as `src/main.rs` and run `cargo run`. A Rust raw string keeps
+the TeX backslashes intact.
 
 ```rust
-use helixtex::{parse, ParseNode};
+use helixtex::{ParseNode, parse};
 
-let nodes = parse(r"y=\frac{a_i}{\sqrt{b}}")?;
-assert_eq!(nodes.iter().map(ParseNode::type_name).collect::<Vec<_>>(),
-           ["mathord", "atom", "genfrac"]);
-# Ok::<(), String>(())
+fn main() -> Result<(), String> {
+    let nodes = parse(r"y=\frac{a_i}{\sqrt{b}}")?;
+    let kinds: Vec<_> = nodes.iter().map(ParseNode::type_name).collect();
+    assert_eq!(kinds, ["mathord", "atom", "genfrac"]);
+    println!("{}", kinds.join(", "));
+    Ok(())
+}
 ```
+
+The program prints `mathord, atom, genfrac`. These nodes represent
+`y`, the relation `=` and the entire fraction. Match `ParseNode::GenFrac`
+and inspect its `numer` and `denom` fields to reach the subscript and root.
 
 To inspect the full tree from the HelixTeX checkout, run this in a POSIX shell.
 
@@ -37,6 +49,12 @@ cargo run --locked --example parse -- '\frac{a_i}{\sqrt{b}}'
 
 Pass the formula body directly. The parser also accepts a single outer
 `$…$` or `$$…$$` pair. Use `\displaystyle` to request display style.
+
+Fractions, roots, scripts, accents, operators, scalable delimiters,
+matrices and aligned equations produce structured nodes. Built-in macros
+expand during parsing. Keep the original string if you need the exact
+spelling of a formula.
+
 The parser checks commands before expanding built-in macros. Document
 commands, custom macro definitions, HTML and chemistry extensions such as
 `\ce` are outside the supported math subset.
@@ -45,7 +63,15 @@ commands, custom macro definitions, HTML and chemistry extensions such as
 UTF-8 byte offsets into the original input. For example, the backslash in
 `α+\unknown` starts at byte 3.
 
+Empty input succeeds with an empty vector. Parsing can also fail when
+nesting, macro expansion or estimated layout work exceeds a limit.
+For untrusted formulas, bound the input size in the calling application.
+
 ## Reference
+
+To browse the API for a checkout, run `cargo doc --locked --no-deps --open`.
+The links below track the main branch. For version-specific examples,
+use the files in the crate archive.
 
 - [Integration guide (中文)](https://github.com/wang-q/helixtex/blob/main/docs/GUIDE.md) covers tree traversal, diagnostics and resource limits.
 - [Syntax by topic (中文)](https://github.com/wang-q/helixtex/blob/main/docs/COMMANDS.md) gives examples of scripts, operators, delimiters and arrays.
