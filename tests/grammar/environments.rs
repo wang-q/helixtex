@@ -1,0 +1,92 @@
+use super::{N, one, parse};
+
+#[test]
+fn aligned_pairs_and_row_gaps() {
+    let N::Array {
+        body,
+        cols: Some(cols),
+        row_gaps,
+        ..
+    } = one(r"\begin{aligned}a&=b&c&=d\\[2pt]e&=f\end{aligned}")
+    else {
+        panic!()
+    };
+    assert_eq!(body.iter().map(Vec::len).collect::<Vec<_>>(), [4, 2]);
+    assert_eq!(
+        cols.iter()
+            .map(|c| c.align.as_deref().unwrap())
+            .collect::<Vec<_>>(),
+        ["r", "l", "r", "l"]
+    );
+    assert_eq!(cols[2].pregap, Some(1.0));
+    assert_eq!(row_gaps[0].as_ref().unwrap().number, 2.0);
+    let N::Array {
+        hlines_before_row, ..
+    } = one(r"\begin{smallmatrix}\hline a\\\hdashline b\\\end{smallmatrix}")
+    else {
+        panic!()
+    };
+    assert_eq!(hlines_before_row[0], [false]);
+    assert_eq!(hlines_before_row[1], [true]);
+}
+
+#[test]
+fn environment_errors() {
+    for (input, reason) in [
+        (r"\begin x", "name"),
+        (r"\begin{document}", "not supported"),
+        (r"\begin{matrix}", "Unclosed"),
+        (r"\begin{cases}x\end{aligned}", "Mismatched"),
+        (r"\begin{matrix*}[d]x\end{matrix*}", "Expected l"),
+        (r"\begin{matrix*}[lr]x\end{matrix*}", "Expected ]"),
+        (r"x\\y", "line breaks"),
+        (r"x\cr y", "line breaks"),
+    ] {
+        let err = parse(input).unwrap_err();
+        assert!(err.contains(reason), "{input}: {err}");
+    }
+}
+
+#[test]
+fn matrix_fences_and_column_alignment() {
+    for (env, l, r) in [
+        ("pmatrix", "(", ")"),
+        ("bmatrix", "[", "]"),
+        ("Bmatrix", r"\{", r"\}"),
+        ("vmatrix", "|", "|"),
+        ("Vmatrix", r"\Vert", r"\Vert"),
+        ("cases", r"\{", "."),
+    ] {
+        for (star, option, align) in [("", "", "c"), ("*", "[r]", "r"), ("*", "[l]", "l")] {
+            if env == "cases" && !star.is_empty() {
+                continue;
+            }
+            let input = format!(r"\begin{{{env}{star}}}{option}x&y\\z&w\end{{{env}{star}}}");
+            let N::LeftRight {
+                left, right, body, ..
+            } = one(&input)
+            else {
+                panic!("{env}")
+            };
+            assert_eq!((left.as_str(), right.as_str()), (l, r));
+            let [
+                N::Array {
+                    cols: Some(cols),
+                    body,
+                    ..
+                },
+            ] = body.as_slice()
+            else {
+                panic!("{env}")
+            };
+            assert_eq!(body.len(), 2);
+            assert_eq!(cols.len(), 2);
+            for col in cols {
+                assert_eq!(
+                    col.align.as_deref(),
+                    Some(if env == "cases" { "l" } else { align })
+                );
+            }
+        }
+    }
+}

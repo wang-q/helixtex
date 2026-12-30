@@ -56,7 +56,7 @@ fn handle_left(
     args: Vec<ParseNode>,
     _opt_args: Vec<Option<ParseNode>>,
 ) -> ParseResult<ParseNode> {
-    let delim = get_delim_text(&args[0])?;
+    let delim = super::delimsizing::check_delimiter(&args[0], &ctx.func_name)?;
 
     ctx.parser.leftright_depth += 1;
     let body = ctx.parser.parse_expression(false, None);
@@ -89,7 +89,7 @@ fn handle_right(
     args: Vec<ParseNode>,
     _opt_args: Vec<Option<ParseNode>>,
 ) -> ParseResult<ParseNode> {
-    let delim = get_delim_text(&args[0])?;
+    let delim = super::delimsizing::check_delimiter(&args[0], &ctx.func_name)?;
 
     Ok(ParseNode::LeftRightRight {
         mode: ctx.parser.mode,
@@ -103,7 +103,7 @@ fn handle_middle(
     args: Vec<ParseNode>,
     _opt_args: Vec<Option<ParseNode>>,
 ) -> ParseResult<ParseNode> {
-    let delim = get_delim_text(&args[0])?;
+    let delim = super::delimsizing::check_delimiter(&args[0], &ctx.func_name)?;
 
     if ctx.parser.leftright_depth <= 0 {
         return Err(ParseError::msg(
@@ -116,14 +116,4 @@ fn handle_middle(
         delim,
         loc: None,
     })
-}
-
-fn get_delim_text(node: &ParseNode) -> ParseResult<String> {
-    if let Some(text) = node.symbol_text() {
-        return Ok(text.to_string());
-    }
-    Err(ParseError::msg(format!(
-        "Invalid delimiter type '{}'",
-        node.type_name(),
-    )))
 }

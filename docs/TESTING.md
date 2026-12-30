@@ -1,0 +1,38 @@
+# 数学公式解析测试
+
+在仓库根目录运行 `cargo test --locked`。只改分式时，先运行
+`cargo test --locked --test grammar fractions::`，核对实际运行的测试名和数量。
+
+[语法测试](../tests/grammar/main.rs)共用一个集成测试程序。各模块分别检查参数归属、定界符、
+矩阵与对齐、分式、内置宏和运算符。等价写法只比较相关字段，例如上下标交换顺序后仍附着在同一底数上。
+[位置测试](../tests/parse.rs)按原始 UTF-8 字节区间取回输入片段。
+[Unicode 测试](../tests/unicode.rs)核对组合重音的层次、上下标方向和字符顺序。
+
+[入口测试](../src/check.rs)逐条读取公开命令，为需要上下文的命令补足环境或参数，检查解析结果非空。
+新增命令还要在对应模块写出预期节点和错误输入。
+[字符分解测试](../src/accents.rs)的期望值按 Unicode 14.0 的 NFD 分组，
+另列特殊基字符与组合标记。分解表有映射的字符，未必能把每个组合标记都转成数学重音。
+
+安装了 cargo-llvm-cov 和 llvm-tools-preview 时，用下面的命令复测行覆盖率。
+统计包括库的单元测试和集成测试对库源码的执行，不含文档示例。
+打包和独立调用方的检查见[发布核对](RELEASE_PLAN.md)。
+
+```sh
+cargo llvm-cov --locked --lib --tests --summary-only --fail-under-lines 95
+cargo llvm-cov report --html
+```
+
+## 参考源码
+
+本地的 `ref/` 由 Git 忽略。运行测试、构建和打包都无需下载这些仓库。
+对照时先核对命令清单，再按 HelixTeX 的语法树写断言。排版快照、文档命令和化学扩展不属于这里的测试范围。
+
+| GitHub 仓库 | 仓库内的入口 | 适合核对的内容 |
+| --- | --- | --- |
+| KaTeX/KaTeX | `test/katex-spec.ts` | 等价写法、上下标和错误输入 |
+| mathjax/MathJax-src | `testsuite/tests/input/tex/Ams.test.ts` | 分式参数、矩阵和对齐 |
+| mitex-rs/mitex | `crates/mitex-parser/tests/` | 参数归属和组合测试 |
+| twn39/tex2math | `src/tests/depth_test.rs` | 嵌套上限 |
+| erweixin/RaTeX | `crates/ratex-parser/tests/expansion_allocations.rs` | 宏展开时的分配量 |
+| jgm/texmath | `test/regression/` | 用短公式复现问题 |
+| roniemartinez/latex2mathml | `tests/test_tokenizer.py`、`tests/test_walker.py` | 词元边界和树结构 |

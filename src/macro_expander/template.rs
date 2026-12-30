@@ -129,3 +129,31 @@ pub(super) fn token_cost(tokens: &[Token]) -> Option<Cost> {
         .iter()
         .try_fold(Cost::default(), |c, t| c.checked_add(Cost::token(&t.text)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expansion_charges_for_copies_and_escaped_hashes() {
+        let template = Template("#1###1");
+        let args = vec![vec![Token::new("α", 0, 2)]];
+        let budget = ExpansionBudget::new(Cost {
+            tokens: 2,
+            bytes: 3,
+            nodes: 0,
+        });
+        let tokens = template.expand(args.clone(), &budget).unwrap();
+        assert_eq!(
+            tokens.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(),
+            ["α", "#", "α"]
+        );
+        let error = template.expand(args, &budget).unwrap_err();
+        assert!(
+            error
+                .message
+                .contains("resource limit exceeded at macro replacement")
+        );
+        assert!(error.message.contains("bytes: 3"));
+    }
+}

@@ -508,3 +508,114 @@ pub(crate) fn decompose(text: &str) -> String {
     }
     out
 }
+
+#[test]
+fn latin_decompositions_match_unicode() {
+    // Unicode 14.0 NFD, grouped by the ordered combining marks.
+    let mut count = 0;
+    for (letters, bases, marks) in [
+        ("ÀÈÌÒÙàèìòùǸǹẀẁỲỳ", "AEIOUaeiouNnWwYy", "\u{300}"),
+        (
+            "ÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźǴǵḰḱḾḿṔṕẂẃ",
+            "AEIOUYaeiouyCcLlNnRrSsZzGgKkMmPpWw",
+            "\u{301}",
+        ),
+        ("Ṥṥ", "Ss", "\u{301}\u{307}"),
+        (
+            "ÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷẐẑ",
+            "AEIOUaeiouCcGgHhJjSsWwYyZz",
+            "\u{302}",
+        ),
+        ("ẦầỀềỒồ", "AaEeOo", "\u{302}\u{300}"),
+        ("ẤấẾếỐố", "AaEeOo", "\u{302}\u{301}"),
+        ("ẪẫỄễỖỗ", "AaEeOo", "\u{302}\u{303}"),
+        ("ẨẩỂểỔổ", "AaEeOo", "\u{302}\u{309}"),
+        ("ÃÑÕãñõĨĩŨũṼṽẼẽỸỹ", "ANOanoIiUuVvEeYy", "\u{303}"),
+        ("ṌṍṸṹ", "OoUu", "\u{303}\u{301}"),
+        ("Ȭȭ", "Oo", "\u{303}\u{304}"),
+        ("Ṏṏ", "Oo", "\u{303}\u{308}"),
+        ("ĀāĒēĪīŌōŪūȲȳḠḡ", "AaEeIiOoUuYyGg", "\u{304}"),
+        ("ḔḕṐṑ", "EeOo", "\u{304}\u{300}"),
+        ("ḖḗṒṓ", "EeOo", "\u{304}\u{301}"),
+        ("Ṻṻ", "Uu", "\u{304}\u{308}"),
+        ("ĂăĔĕĞğĬĭŎŏŬŭ", "AaEeGgIiOoUu", "\u{306}"),
+        ("Ằằ", "Aa", "\u{306}\u{300}"),
+        ("Ắắ", "Aa", "\u{306}\u{301}"),
+        ("Ẵẵ", "Aa", "\u{306}\u{303}"),
+        ("Ẳẳ", "Aa", "\u{306}\u{309}"),
+        (
+            "ĊċĖėĠġİŻżȦȧȮȯḂḃḊḋḞḟḢḣṀṁṄṅṖṗṘṙṠṡṪṫẆẇẊẋẎẏ",
+            "CcEeGgIZzAaOoBbDdFfHhMmNnPpRrSsTtWwXxYy",
+            "\u{307}",
+        ),
+        ("ǠǡȰȱ", "AaOo", "\u{307}\u{304}"),
+        ("ÄËÏÖÜäëïöüÿŸḦḧẄẅẌẍẗ", "AEIOUaeiouyYHhWwXxt", "\u{308}"),
+        ("Ǜǜ", "Uu", "\u{308}\u{300}"),
+        ("ǗǘḮḯ", "UuIi", "\u{308}\u{301}"),
+        ("ǕǖǞǟȪȫ", "UuAaOo", "\u{308}\u{304}"),
+        ("Ǚǚ", "Uu", "\u{308}\u{30c}"),
+        ("ẢảẺẻỈỉỎỏỦủỶỷ", "AaEeIiOoUuYy", "\u{309}"),
+        ("ÅåŮůẘẙÅ", "AaUuwyA", "\u{30a}"),
+        ("Ǻǻ", "Aa", "\u{30a}\u{301}"),
+        ("ŐőŰű", "OoUu", "\u{30b}"),
+        (
+            "ČčĎďĚěĽľŇňŘřŠšŤťŽžǍǎǏǐǑǒǓǔǦǧǨǩǰȞȟ",
+            "CcDdEeLlNnRrSsTtZzAaIiOoUuGgKkjHh",
+            "\u{30c}",
+        ),
+        ("Ṧṧ", "Ss", "\u{30c}\u{307}"),
+        ("ȀȁȄȅȈȉȌȍȐȑȔȕ", "AaEeIiOoRrUu", "\u{30f}"),
+        ("ȂȃȆȇȊȋȎȏȒȓȖȗ", "AaEeIiOoRrUu", "\u{311}"),
+        ("ƠơƯư", "OoUu", "\u{31b}"),
+        ("ỜờỪừ", "OoUu", "\u{31b}\u{300}"),
+        ("ỚớỨứ", "OoUu", "\u{31b}\u{301}"),
+        ("ỠỡỮữ", "OoUu", "\u{31b}\u{303}"),
+        ("ỞởỬử", "OoUu", "\u{31b}\u{309}"),
+        ("ỢợỰự", "OoUu", "\u{31b}\u{323}"),
+        (
+            "ḄḅḌḍḤḥḲḳḶḷṂṃṆṇṚṛṢṣṬṭṾṿẈẉẒẓẠạẸẹỊịỌọỤụỴỵ",
+            "BbDdHhKkLlMmNnRrSsTtVvWwZzAaEeIiOoUuYy",
+            "\u{323}",
+        ),
+        ("ẬậỆệỘộ", "AaEeOo", "\u{323}\u{302}"),
+        ("ḸḹṜṝ", "LlRr", "\u{323}\u{304}"),
+        ("Ặặ", "Aa", "\u{323}\u{306}"),
+        ("Ṩṩ", "Ss", "\u{323}\u{307}"),
+        ("Ṳṳ", "Uu", "\u{324}"),
+        ("Ḁḁ", "Aa", "\u{325}"),
+        ("ȘșȚț", "SsTt", "\u{326}"),
+        (
+            "ÇçĢģĶķĻļŅņŖŗŞşŢţȨȩḐḑḨḩ",
+            "CcGgKkLlNnRrSsTtEeDdHh",
+            "\u{327}",
+        ),
+        ("Ḉḉ", "Cc", "\u{327}\u{301}"),
+        ("Ḝḝ", "Ee", "\u{327}\u{306}"),
+        ("ĄąĘęĮįŲųǪǫ", "AaEeIiUuOo", "\u{328}"),
+        ("Ǭǭ", "Oo", "\u{328}\u{304}"),
+        ("ḒḓḘḙḼḽṊṋṰṱṶṷ", "DdEeLlNnTtUu", "\u{32d}"),
+        ("Ḫḫ", "Hh", "\u{32e}"),
+        ("ḚḛḬḭṴṵ", "EeIiUu", "\u{330}"),
+        ("ḆḇḎḏḴḵḺḻṈṉṞṟṮṯẔẕẖ", "BbDdKkLlNnRrTtZzh", "\u{331}"),
+    ] {
+        assert_eq!(letters.chars().count(), bases.len());
+        for (letter, base) in letters.chars().zip(bases.chars()) {
+            assert_eq!(
+                decompose(&letter.to_string()),
+                format!("{base}{marks}"),
+                "{letter}"
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 489);
+    assert_eq!(
+        decompose("ǢǣǼǽǾǿK"),
+        "Æ\u{304}æ\u{304}Æ\u{301}æ\u{301}Ø\u{301}ø\u{301}K"
+    );
+    assert_eq!(
+        decompose("\u{340}\u{341}\u{343}\u{344}"),
+        "\u{300}\u{301}\u{313}\u{308}\u{301}"
+    );
+    assert_eq!(decompose("xα中"), "xα中");
+}

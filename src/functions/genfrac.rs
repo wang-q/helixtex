@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::error::ParseResult;
+use crate::error::{ParseError, ParseResult};
 use crate::functions::{ArgType, FunctionContext, FunctionSpec, define_function_full};
 use crate::parse_node::{ParseNode, StyleStr};
 
@@ -168,8 +168,8 @@ fn handle_genfrac_full(
     let numer = args[4].clone();
     let denom = args[5].clone();
 
-    let left_delim = extract_delim(&args[0]);
-    let right_delim = extract_delim(&args[1]);
+    let left_delim = extract_delim(&args[0])?;
+    let right_delim = extract_delim(&args[1])?;
 
     let (has_bar_line, bar_size) = match &args[2] {
         ParseNode::Size {
@@ -185,17 +185,17 @@ fn handle_genfrac_full(
         _ => (true, None),
     };
 
-    let style_strs = [
-        StyleStr::Display,
-        StyleStr::Text,
-        StyleStr::Script,
-        StyleStr::Scriptscript,
-    ];
-    let style = match &args[3] {
-        ParseNode::OrdGroup { body, .. } if !body.is_empty() => {
-            extract_textord_num(&body[0]).and_then(|n| style_strs.get(n).cloned())
+    let style = match argument(&args[3]) {
+        [] => None,
+        [ParseNode::TextOrd { text, .. }] if text == "0" => Some(StyleStr::Display),
+        [ParseNode::TextOrd { text, .. }] if text == "1" => Some(StyleStr::Text),
+        [ParseNode::TextOrd { text, .. }] if text == "2" => Some(StyleStr::Script),
+        [ParseNode::TextOrd { text, .. }] if text == "3" => Some(StyleStr::Scriptscript),
+        _ => {
+            return Err(ParseError::msg(
+                r"Expected an empty style or 0–3 in \genfrac",
+            ));
         }
-        node => extract_textord_num(node).and_then(|n| style_strs.get(n).cloned()),
     };
 
     let frac = ParseNode::GenFrac {
@@ -221,26 +221,21 @@ fn handle_genfrac_full(
     }
 }
 
-fn extract_delim(node: &ParseNode) -> Option<String> {
-    let text = match node {
-        ParseNode::Atom { text, .. } => text.clone(),
-        ParseNode::OrdGroup { body, .. } if body.len() == 1 => match &body[0] {
-            ParseNode::Atom { text, .. } => text.clone(),
-            _ => return None,
-        },
-        _ => return None,
-    };
-    if text == "." || text.is_empty() {
-        None
-    } else {
-        Some(text)
+fn argument(node: &ParseNode) -> &[ParseNode] {
+    match node {
+        ParseNode::OrdGroup { body, .. } => body,
+        _ => std::slice::from_ref(node),
     }
 }
 
-fn extract_textord_num(node: &ParseNode) -> Option<usize> {
-    match node {
-        ParseNode::TextOrd { text, .. } => text.parse().ok(),
-        _ => None,
+fn extract_delim(node: &ParseNode) -> ParseResult<Option<String>> {
+    match argument(node) {
+        [] => Ok(None),
+        [symbol] => {
+            let text = super::delimsizing::check_delimiter(symbol, r"\genfrac")?;
+            Ok((text != ".").then_some(text))
+        }
+        _ => Err(ParseError::msg(r"Expected a single delimiter in \genfrac")),
     }
 }
 

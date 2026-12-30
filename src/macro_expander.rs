@@ -167,7 +167,7 @@ fn contextual_dots_for(next: &str) -> &'static str {
 impl<'a> MacroExpander<'a> {
     pub(crate) fn new_with_budget(input: &'a str, depth_budget: DepthBudget) -> Self {
         Self {
-            lexer: Lexer::new(input),
+            lexer: Lexer::formula(input),
             stack: Vec::new(),
 
             expansion_count: 0,

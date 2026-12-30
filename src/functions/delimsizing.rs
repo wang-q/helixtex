@@ -116,7 +116,7 @@ fn handle_delimsizing(
     })
 }
 
-fn check_delimiter(node: &ParseNode, func_name: &str) -> ParseResult<String> {
+pub(super) fn check_delimiter(node: &ParseNode, func_name: &str) -> ParseResult<String> {
     if let Some(text) = node.symbol_text() {
         if is_valid_delimiter(text) {
             return Ok(text.to_string());
@@ -136,7 +136,30 @@ fn check_delimiter(node: &ParseNode, func_name: &str) -> ParseResult<String> {
 fn is_valid_delimiter(text: &str) -> bool {
     matches!(
         text,
-        "(" | "\\lparen"
+        "⟨" | "⟩"
+            | "⌈"
+            | "⌉"
+            | "⌊"
+            | "⌋"
+            | "∣"
+            | "∥"
+            | "‖"
+            | "↑"
+            | "↓"
+            | "↕"
+            | "⇑"
+            | "⇓"
+            | "⇕"
+            | "⎰"
+            | "⎱"
+            | "⟮"
+            | "⟯"
+            | "\\@ulcorner"
+            | "\\@urcorner"
+            | "\\@llcorner"
+            | "\\@lrcorner"
+            | "("
+            | "\\lparen"
             | ")"
             | "\\rparen"
             | "["

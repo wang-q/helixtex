@@ -56,6 +56,24 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// Keep byte offsets relative to the original input, including outer math delimiters.
+    pub fn formula(input: &'a str) -> Self {
+        let trimmed = input.trim();
+        let start = input.len() - input.trim_start().len();
+        let width = if trimmed.len() >= 4 && trimmed.starts_with("$$") && trimmed.ends_with("$$") {
+            2
+        } else if trimmed.len() >= 2 && trimmed.starts_with('$') && trimmed.ends_with('$') {
+            1
+        } else {
+            0
+        };
+        let inner = &trimmed[width..trimmed.len() - width];
+        let offset = start + width + inner.len() - inner.trim_start().len();
+        let mut lexer = Self::new(&input[..offset + inner.trim().len()]);
+        lexer.pos = offset;
+        lexer
+    }
+
     fn at_end(&self) -> bool {
         self.pos >= self.input.len()
     }
@@ -214,4 +232,25 @@ impl Iterator for Lexer<'_> {
         let tok = self.lex();
         if tok.is_eof() { None } else { Some(tok) }
     }
+}
+
+#[test]
+fn commands_comments_and_combining_marks_use_original_ranges() {
+    let source = "α % ignored\n\\beta  \\   x\u{301}\\";
+    let actual: Vec<_> = Lexer::new(source).collect();
+    let parts: Vec<_> = actual
+        .iter()
+        .map(|t| (t.text.as_str(), &source[t.loc.start..t.loc.end]))
+        .collect();
+    assert_eq!(
+        parts,
+        [
+            ("α", "α"),
+            (" ", " "),
+            (r"\beta", r"\beta"),
+            (r"\ ", r"\   "),
+            ("x\u{301}", "x\u{301}"),
+            ("\\", "\\")
+        ]
+    );
 }

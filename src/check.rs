@@ -77,3 +77,47 @@ fn substack_uses_a_single_internal_column() {
     assert!(crate::parse(r"\substack{x&y}").is_err());
     assert!(crate::parse(r"\begin{subarray}{c}x\end{subarray}").is_err());
 }
+
+#[test]
+fn every_public_command_parses_in_context() {
+    use crate::{
+        functions::FUNCTIONS,
+        macro_expander::{BUILTINS, MacroDefinition},
+    };
+    let mut failures = Vec::new();
+    for &name in COMMANDS.iter() {
+        let command = format!(r"\{name}");
+        let input = match name {
+            "begin" | "end" => r"\begin{matrix}x\end{matrix}".into(),
+            "hline" | "hdashline" => format!(r"\begin{{matrix}}{command} x\end{{matrix}}"),
+            "limits" | "nolimits" => format!(r"\sum{command}_i"),
+            "left" | "right" | "middle" => r"\left(x\middle|y\right)".into(),
+            "genfrac" => r"\genfrac{}{}{}{}{x}{y}".into(),
+            "above" => r"x\above 1pt y".into(),
+            "operatorname" => r"\operatorname{rank}".into(),
+            "Set" | "Braket" | "set" => format!("{command}{{x|y}}"),
+            _ => match (
+                FUNCTIONS.get(command.as_str()),
+                BUILTINS.get(command.as_str()),
+            ) {
+                (_, Some(MacroDefinition::Text(t))) => format!(
+                    "{command}{}",
+                    "{x}".repeat(if t.contains("#2") {
+                        2
+                    } else {
+                        usize::from(t.contains("#1"))
+                    })
+                ),
+                (Some(spec), _) if spec.infix => format!("x{command} y"),
+                (Some(spec), _) if spec.node_type == "delimsizing" => format!("{command}("),
+                (Some(spec), _) => format!("{command}{}", "{x}".repeat(spec.num_args)),
+                _ => command,
+            },
+        };
+        match crate::parse(&input) {
+            Ok(nodes) if !nodes.is_empty() => (),
+            result => failures.push((input, result)),
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}

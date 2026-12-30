@@ -307,25 +307,28 @@ impl<'a> Parser<'a> {
             if lex.text == "\\limits" || lex.text == "\\nolimits" {
                 let is_limits = lex.text == "\\limits";
                 self.consume();
-                if let Some(base_node) = base.as_mut() {
-                    match base_node {
-                        ParseNode::Op {
-                            limits,
-                            always_handle_sup_sub,
-                            ..
-                        } => {
-                            *limits = is_limits;
-                            *always_handle_sup_sub = Some(is_limits);
-                        }
-                        ParseNode::OperatorName {
-                            limits,
-                            always_handle_sup_sub,
-                            ..
-                        } => {
-                            *limits = is_limits;
-                            *always_handle_sup_sub = is_limits;
-                        }
-                        _ => {}
+                match base.as_mut() {
+                    Some(ParseNode::Op {
+                        limits,
+                        always_handle_sup_sub,
+                        ..
+                    }) => {
+                        *limits = is_limits;
+                        *always_handle_sup_sub = Some(is_limits);
+                    }
+                    Some(ParseNode::OperatorName {
+                        limits,
+                        always_handle_sup_sub,
+                        ..
+                    }) => {
+                        *limits = is_limits;
+                        *always_handle_sup_sub = is_limits;
+                    }
+                    _ => {
+                        return Err(ParseError::new(
+                            "Limit controls require an operator",
+                            Some(&lex),
+                        ));
                     }
                 }
             } else if lex.text == "^" {
@@ -375,7 +378,7 @@ impl<'a> Parser<'a> {
                     return Err(ParseError::new("Double superscript", Some(&lex)));
                 }
                 // Collect consecutive Unicode sup/sub chars of the same kind
-                let mut subsup_tokens = vec![Token::new(mapped, 0, 0)];
+                let mut subsup_tokens = vec![Token::new(mapped, lex.loc.start, lex.loc.end)];
                 self.consume();
                 loop {
                     let tok = self.fetch()?;
@@ -386,12 +389,14 @@ impl<'a> Parser<'a> {
                         .and_then(crate::unicode_sup_sub::unicode_sub_sup)
                     {
                         Some((m, sub)) if sub == is_sub => {
-                            subsup_tokens.insert(0, Token::new(m, 0, 0));
+                            subsup_tokens.push(Token::new(m, tok.loc.start, tok.loc.end));
                             self.consume();
                         }
                         _ => break,
                     }
                 }
+                // The expander pops tokens from the end of the stack.
+                subsup_tokens.reverse();
                 let body = self.subparse(subsup_tokens)?;
                 let group = ParseNode::OrdGroup {
                     mode: Mode::Math,
@@ -1055,17 +1060,12 @@ impl<'a> Parser<'a> {
                 }
             }
         } else {
-            return self
-                .try_parse_unicode_accent(&base_str, nucleus)
-                .map(|opt| {
-                    opt.or_else(|| {
-                        Some(ParseNode::TextOrd {
-                            mode: Mode::Text,
-                            text: base_str.clone(),
-                            loc: loc.clone(),
-                        })
-                    })
-                });
+            // Keep unsupported marks on the base while applying the supported suffix.
+            ParseNode::TextOrd {
+                mode: Mode::Text,
+                text: base_str,
+                loc: loc.clone(),
+            }
         };
 
         // Wrap in accent nodes from innermost to outermost
@@ -1203,21 +1203,9 @@ fn is_valid_unit(unit: &str) -> bool {
     )
 }
 
-/// If the whole expression is wrapped in TeX inline/display math delimiters, parse the inside only.
-fn strip_outer_math_delimiters(input: &str) -> &str {
-    let s = input.trim();
-    if s.len() >= 4 && s.starts_with("$$") && s.ends_with("$$") {
-        return s[2..s.len() - 2].trim();
-    }
-    if s.len() >= 2 && s.starts_with('$') && s.ends_with('$') {
-        return s[1..s.len() - 1].trim();
-    }
-    s
-}
-
 /// Convenience function: parse a LaTeX string and return the AST.
 pub fn parse(input: &str) -> ParseResult<Vec<ParseNode>> {
-    Parser::new(strip_outer_math_delimiters(input)).parse()
+    Parser::new(input).parse()
 }
 
 // A bare dimension may end mid-number or mid-unit while tokens are read.
