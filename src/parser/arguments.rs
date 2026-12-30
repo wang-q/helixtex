@@ -48,6 +48,13 @@ impl Parser<'_> {
         let first_token = self.fetch()?;
         let text = first_token.text.clone();
 
+        // A missing unbraced argument cannot borrow its enclosing delimiter.
+        if matches!(text.as_str(), "}" | "&") {
+            return Err(ParseError::new(
+                format!("Expected group as {name}"),
+                Some(&first_token),
+            ));
+        }
         if text == "{" || text == "\\begingroup" {
             self.consume();
             let group_end = if text == "{" { "}" } else { "\\endgroup" };

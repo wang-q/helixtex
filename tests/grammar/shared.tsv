@@ -1,0 +1,745 @@
+empty	KaTeX,RaTeX	␀
+textord	KaTeX,MathJax-src	$
+supsub,mathord	MathJax-src,latex2mathml	'x
+atom	MathJax-src,RaTeX	(
+atom	MathJax-src,RaTeX,latex2mathml	+
+atom,atom,atom,atom,atom,atom	KaTeX,RaTeX	+-*\cdot\pm\div
+atom,atom	KaTeX,RaTeX	,;
+textord	KaTeX,RaTeX	1
+genfrac	KaTeX,RaTeX	1 \over
+genfrac	MathJax-src,latex2mathml	1 \over 2
+!only one infix	KaTeX,MathJax-src	1 \over 2 \over 3
+genfrac	KaTeX,RaTeX	1 \over x
+genfrac	KaTeX,RaTeX	1+2i \over 3+4i
+textord,textord,textord	RaTeX,tex2math	123
+textord,textord,textord,textord,textord,textord,textord,textord,textord,textord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord	KaTeX,RaTeX	1234|/@."`abcdefgzABCDEFGZ
+!only one infix	KaTeX,MathJax-src	1\over 2\over 3
+!Double superscript	KaTeX,latex2mathml	1^2^3
+!Expected group	KaTeX,latex2mathml	1_
+!Double subscript	KaTeX,latex2mathml	1_2_3
+textord,atom,leftright	tex2math,texmath	2 = \left( \frac{\left(3-x\right) \times 2}{3-x} \right)
+textord,textord,textord,textord	MathJax-src,RaTeX,tex2math	3.14
+textord	KaTeX,RaTeX	5
+atom,atom,atom,atom,atom,mclass,atom,atom,atom	KaTeX,RaTeX	=<>\leq\geq\neq\nleq\ngeq\cong
+mathord	MathJax-src,RaTeX	A
+mathord,kern,atom,kern,mathord	MathJax-src,RaTeX	A \iff B
+mathord,kern,atom,kern,mathord	MathJax-src,RaTeX	A\iff B
+supsub,atom,supsub,supsub,mathord,atom,supsub,atom,supsub	KaTeX,RaTeX	A² + B²⁺³ + ¹²C + E₂³ + F₂₊₃
+accent,accent	KaTeX,RaTeX	ÁĆ
+!not allowed in a formula	KaTeX,RaTeX	L\@binrel+xR
+!not allowed in a formula	KaTeX,RaTeX	L\@binrel{+}{x}R
+!not allowed in a formula	KaTeX,RaTeX,latex2mathml	\
+textord	MathJax-src,RaTeX	\#
+kern	RaTeX,latex2mathml	\,
+kern,mathord	KaTeX,RaTeX	\;x
+!not allowed in a formula	KaTeX,RaTeX	\@firstoftwo{yes}{no}
+!not allowed in a formula	KaTeX,RaTeX	\@ifnextchar!{yes}{no}!!
+!not allowed in a formula	MathJax-src,RaTeX	\AA
+atom	MathJax-src,RaTeX,latex2mathml	\And
+delimsizing	KaTeX,RaTeX	\Biggr \langle
+leftright	KaTeX,RaTeX	\Bra{\phi}
+textord	MathJax-src,RaTeX	\Delta
+!not allowed in a formula	KaTeX,RaTeX	\Huge{x}\small{x}
+textord	MathJax-src,RaTeX	\Im
+!not allowed in a formula	KaTeX,RaTeX	\KaTeX
+leftright	KaTeX,RaTeX	\Ket{\psi}
+!not allowed in a formula	MathJax-src,RaTeX,latex2mathml	\LaTeX
+!not allowed in a formula	KaTeX,RaTeX	\Large x
+atom	MathJax-src,RaTeX	\Leftarrow
+atom	MathJax-src,RaTeX	\Leftrightarrow
+atom	MathJax-src,RaTeX	\Longleftarrow
+atom	MathJax-src,RaTeX	\Longleftrightarrow
+atom	MathJax-src,RaTeX	\Longrightarrow
+textord	MathJax-src,RaTeX	\Phi
+textord	MathJax-src,RaTeX	\Pi
+op	MathJax-src,RaTeX,latex2mathml	\Pr
+textord	MathJax-src,RaTeX	\Psi
+textord	MathJax-src,RaTeX	\Re
+atom	MathJax-src,RaTeX	\Rightarrow
+!not allowed in a formula	MathJax-src,latex2mathml	\S
+leftright	KaTeX,RaTeX	\Set{ x | x<\frac 1 2 |S| }
+textord	MathJax-src,RaTeX	\Sigma
+!not allowed in a formula	MathJax-src,RaTeX,latex2mathml	\TeX
+!not allowed in a formula	KaTeX,RaTeX	\TextOrMath{text}{math}
+textord	MathJax-src,RaTeX	\Theta
+textord	MathJax-src,RaTeX	\Xi
+!not allowed in a formula	KaTeX,RaTeX	\aa
+textord	MathJax-src,RaTeX	\aleph
+mathord	MathJax-src,RaTeX	\alpha
+atom	MathJax-src,RaTeX	\amalg
+textord	MathJax-src,RaTeX	\angle
+atom	MathJax-src,RaTeX	\approx
+op	MathJax-src,RaTeX	\arccos
+op	MathJax-src,RaTeX	\arcsin
+op	MathJax-src,RaTeX	\arctan
+op	MathJax-src,RaTeX	\arg
+operatorname	KaTeX,RaTeX	\argmax
+operatorname	KaTeX,RaTeX	\argmin
+atom	MathJax-src,RaTeX	\ast
+accent	MathJax-src,RaTeX,latex2mathml	\bar{a}
+enclose	MathJax-src,RaTeX,tex2math	\bcancel{x}
+!not allowed in a formula	KaTeX,RaTeX	\begingroup xy \endgroup
+leftright	MathJax-src,RaTeX	\begin{Bmatrix} a & b \\ c & d \end{Bmatrix}
+!environment is not supported	KaTeX,RaTeX	\begin{CD}A @<a<< B @>>b> C @>>> D\\@. @| @AcAA @VVdV \\@. E @= F @>>> G\end{CD}
+leftright	MathJax-src,RaTeX	\begin{Vmatrix} a & b \\ c & d \end{Vmatrix}
+!environment is not supported	KaTeX,mitex	\begin{align*}\end{align*}
+array	KaTeX,RaTeX	\begin{aligned}[a]&[b]\\ [c]&[d]\end{aligned}
+!environment is not supported	RaTeX,latex2mathml,tex2math	\begin{align} x &= 1 \\ y &= 2 \end{align}
+!not allowed in a formula	RaTeX,latex2mathml	\begin{align} x &= 1 \nonumber \\ y &= 2 \end{align}
+!environment is not supported	KaTeX,RaTeX	\begin{align}a&=b+c\\d+e&=f\end{align}
+!environment is not supported	KaTeX,RaTeX	\begin{array}r1\\20\end{array}
+!environment is not supported	KaTeX,RaTeX	\begin{array}{cc}a&b\\c&d\end{array}
+!environment is not supported	RaTeX,tex2math	\begin{array}{|c|c|} \hline 1 & 2 \\ \hline 3 & 4 \\ \hline \end{array}
+!environment is not supported	KaTeX,RaTeX	\begin{array}{|l||c:r::}\end{array}
+leftright	MathJax-src,RaTeX,tex2math	\begin{bmatrix} a & b \\ c & d \end{bmatrix}
+!environment is not supported	KaTeX,mitex	\begin{equation}\end{equation}
+!environment is not supported	KaTeX,RaTeX	\begin{equation}a=b+c\end{equation}
+!environment is not supported	MathJax-src,RaTeX	\begin{gather} a=b \\ c=d \end{gather}
+!environment is not supported	KaTeX,RaTeX	\begin{gather}a+b\\c+d\end{gather}
+array	KaTeX,RaTeX	\begin{matrix*}[r] a & -1 \\ -1 & d \end{matrix*}
+array	MathJax-src,RaTeX,mitex,tex2math	\begin{matrix} a & b \\ c & d \end{matrix}
+!line breaks	KaTeX,RaTeX	\begin{matrix} a & b \cr c & d \end{matrix}
+array	KaTeX,RaTeX	\begin{matrix}\hline a&b\\ \hline c&d\end{matrix}
+array	KaTeX,RaTeX	\begin{matrix}a&b\\ [c]&d\end{matrix}
+array	KaTeX,RaTeX	\begin{matrix}a&b\\ c&d \\ \end{matrix}
+array	KaTeX,texmath	\begin{matrix}a&b\\c&d\end{matrix}
+!line breaks	KaTeX,RaTeX	\begin{matrix}a&b\cr c&d\end{matrix}
+!line breaks	KaTeX,RaTeX	\begin{matrix}a&b\cr[c]&d\end{matrix}
+leftright	KaTeX,RaTeX	\begin{pmatrix*}[r] a & -1 \\ -1 & d \end{pmatrix*}
+leftright	MathJax-src,RaTeX,tex2math	\begin{pmatrix} a & b \\ c & d \end{pmatrix}
+array	KaTeX,MathJax-src,RaTeX,tex2math	\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}
+!environment is not supported	KaTeX,RaTeX	\begin{split}a &=b+c\\&=e+f\end{split}
+!environment is not supported	KaTeX,RaTeX	\begin{subarray}{c}a \\ b\end{subarray}
+mathord	MathJax-src,RaTeX	\beta
+!not allowed in a formula	KaTeX,RaTeX	\bf xyz
+op	MathJax-src,RaTeX	\bigcap
+atom	MathJax-src,RaTeX,latex2mathml	\bigcirc
+op	MathJax-src,RaTeX	\bigcup
+delimsizing	KaTeX,RaTeX	\bigl |
+op	MathJax-src,RaTeX	\bigodot
+op	MathJax-src,RaTeX	\bigoplus
+op	MathJax-src,RaTeX	\bigotimes
+op	MathJax-src,RaTeX	\bigsqcup
+atom	MathJax-src,RaTeX	\bigtriangledown
+atom	MathJax-src,RaTeX	\bigtriangleup
+op	MathJax-src,RaTeX	\biguplus
+op	MathJax-src,RaTeX	\bigvee
+op	MathJax-src,RaTeX	\bigwedge
+genfrac	MathJax-src,RaTeX,tex2math,texmath	\binom{n}{k}
+genfrac,atom,genfrac	RaTeX,tex2math	\binom{n}{k} = \frac{n!}{k!(n-k)!}
+!not allowed in a formula	KaTeX,RaTeX	\blue{x}
+font	RaTeX,latex2mathml	\bold{x}
+textord	MathJax-src,RaTeX	\bot
+atom	MathJax-src,RaTeX	\bowtie
+!not allowed in a formula	KaTeX,MathJax-src,RaTeX,tex2math	\boxed{x}
+mclass	KaTeX,RaTeX,latex2mathml,tex2math	\braket{\phi|\psi}
+mclass	KaTeX,RaTeX	\bra{\phi}
+mclass	RaTeX,latex2mathml,tex2math	\bra{\psi}
+atom	MathJax-src,RaTeX	\bullet
+!not allowed in a formula	KaTeX,RaTeX	\cal xyz
+enclose	KaTeX,MathJax-src,RaTeX,latex2mathml,tex2math	\cancel{x}
+atom	MathJax-src,RaTeX	\cap
+atom	MathJax-src,RaTeX	\cdot
+atom	MathJax-src,RaTeX	\cdotp
+atom	MathJax-src,RaTeX	\cdots
+!not allowed in a formula	MathJax-src,RaTeX	\ce{$K = \ce{\frac{[Hg^2+][Hg]}{[Hg2^2+]}}$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{$K = \frac{[\ce{Hg^2+}][\ce{Hg}]}{[\ce{Hg2^2+}]}$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{$V$^{4'}_{Ti}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{$n$ H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{(1/2) H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{(NH4)2S}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{0.5 H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{1/2 H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{1s^2-N}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{2 H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{2H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A + B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A - B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A -> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[$x$][$x_i$] B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[H2O] B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[{text above}][{text below}] B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <- B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <--> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <-> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <<=> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <=> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A <=>> B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A = B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A \pm B}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A v B (v) -> B ^ B (^)}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A, B, C; F}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A-B=C#D}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{->}B\bond{<-}C}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{-}B\bond{=}C\bond{#}D}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{...}B\bond{....}C}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{1}B\bond{2}C\bond{3}D}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{~--}B\bond{~=}C\bond{-~-}D}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{~}B\bond{~-}C}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{C6H5-CHO}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{CH4 + 2 $\left( \ce{O2 + 79/21 N2} \right)$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{CO2 + C -> 2 CO}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{CO3^2-_{(aq)}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{CrO4^2-}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{CuS($hP12$)}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe(CN)_{$\frac{6}{2}$}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe^n+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe^{II}Fe^{III}2O4}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{H+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{H2(aq)}
+!not allowed in a formula	MathJax-src,RaTeX,tex2math	\ce{H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{H^3HO}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] $\underset{\mathrm{red}}{\ce{HgI2}}$ ->[I-] $\underset{\mathrm{red}}{\ce{[Hg^{II}I4]^2-}}$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{H{}^3HO}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2 * 12 H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2*12H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2.12H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{M^{..}_i}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{NO^*}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{NO^{(2.)-}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{NO_x}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{NaOH(aq,$\infty$)}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{O''_{i,x}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{OCO^{.-}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{SO4^2- + Ba^2+ -> BaSO4 v}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Sb2O3}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{V_{V,1}C_{C,0.8}$V$_{C,0.2}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{X_$i$^$x$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{X_{$i$}^{$x$}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{X_{{red}}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Y^99+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Y^{99+}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{ZnS($c$)}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{ZnS(\ca$c$)}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{Zn^2+ <=>[+ 2OH-][+ 2H+] $\underset{\text{amphoteres Hydroxid}}{\ce{Zn(OH)2 v}}$ <=>[+ 2OH-][+ 2H+] $\underset{\text{Hydroxozikat}}{\ce{[Zn(OH)4]^2-}}$}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{[AgCl2]-}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{[Pt(\eta^2-C2H4)Cl3]-}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{[\{(X2)3\}2]^3+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{\beta +}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{\ca Fe}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{\mu-Cl}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{^0_-1n-}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{^227_90Th+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{^40_18Ar + \gamma{} + \nu_e}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{^{0}_{-1}n^{-}}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{^{227}_{90}Th+}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{iPr}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{n-Pr}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{x Na(NH4)HPO4 ->[\Delta] (NaPO3)_x + x NH3 ^ + x H2O}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{{(+)}_589{-}[Co(en)3]Cl3}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{{Gluconic Acid} + H2O2}
+!not allowed in a formula	MathJax-src,RaTeX	\ce{{and others}}
+!not allowed in a formula	KaTeX,RaTeX	\char"1d7d9
+!not allowed in a formula	KaTeX,RaTeX	\char"25
+!not allowed in a formula	KaTeX,RaTeX	\char'45
+!not allowed in a formula	KaTeX,RaTeX	\char37
+!not allowed in a formula	KaTeX,RaTeX	\char`\%
+!not allowed in a formula	KaTeX,RaTeX	\char`a
+mathord	MathJax-src,RaTeX	\chi
+atom	MathJax-src,RaTeX	\circ
+textord	RaTeX,latex2mathml	\circledS
+!not allowed in a formula	MathJax-src,RaTeX	\clubsuit
+spacing,kern,mclass,mathchoice,ordgroup,kern	MathJax-src,RaTeX	\colon
+!not allowed in a formula	KaTeX,MathJax-src,RaTeX	\colorbox{red}{a b}
+!not allowed in a formula	KaTeX,RaTeX	\color{#fA6}xy
+op	MathJax-src,RaTeX	\coprod
+op	MathJax-src,RaTeX	\cos
+op,atom,mathord,atom	MathJax-src,tex2math	\cos(x)
+op	MathJax-src,RaTeX	\cosh
+op	MathJax-src,RaTeX	\cot
+op	MathJax-src,RaTeX	\coth
+op	MathJax-src,RaTeX	\csc
+atom	MathJax-src,RaTeX	\cup
+atom	MathJax-src,RaTeX	\dagger
+atom	MathJax-src,RaTeX	\dashv
+styling	MathJax-src,RaTeX,tex2math	\dbinom{n}{k}
+!not allowed in a formula	MathJax-src,tex2math	\dd[3]{x}
+atom	MathJax-src,RaTeX	\ddagger
+atom	MathJax-src,RaTeX	\ddots
+!not allowed in a formula	MathJax-src,tex2math	\dd{x}
+op	MathJax-src,RaTeX	\deg
+textord	MathJax-src,RaTeX	\degree
+mathord	MathJax-src,RaTeX	\delta
+op	MathJax-src,RaTeX	\det
+styling	RaTeX,tex2math	\dfrac{a}{b}
+styling	KaTeX,RaTeX	\dfrac{x}{y}
+atom	MathJax-src,RaTeX	\diamond
+!not allowed in a formula	MathJax-src,RaTeX	\diamondsuit
+textord	MathJax-src,RaTeX	\digamma
+op	MathJax-src,RaTeX	\dim
+styling	KaTeX,mitex	\displaystyle
+genfrac	KaTeX,mitex	\displaystyle 1 \over 2
+styling	KaTeX,RaTeX	\displaystyle x
+atom	KaTeX,MathJax-src,RaTeX	\div
+atom	MathJax-src,RaTeX	\doteq
+atom	MathJax-src,RaTeX	\dotplus
+atom	MathJax-src,RaTeX	\dotsb
+kern,atom	MathJax-src,RaTeX	\dotsi
+atom	MathJax-src,RaTeX	\dotsm
+atom	MathJax-src,RaTeX	\dotso
+textord	MathJax-src,RaTeX	\ell
+!not allowed in a formula	KaTeX,RaTeX	\emph{foo \emph{bar}}
+textord	MathJax-src,RaTeX,latex2mathml	\emptyset
+mathord	MathJax-src,RaTeX	\epsilon
+atom	MathJax-src,RaTeX	\equiv
+!not allowed in a formula	KaTeX,RaTeX	\errmessage{Hello, world}
+mathord	MathJax-src,RaTeX	\eta
+!not allowed in a formula	MathJax-src,tex2math	\ev{A}
+textord	MathJax-src,RaTeX	\exists
+op	MathJax-src,RaTeX	\exp
+op,mathord	RaTeX,latex2mathml	\exp x
+!not allowed in a formula	KaTeX,RaTeX	\expandafter\foo\bar
+!not allowed in a formula	KaTeX,RaTeX	\fcolorbox{blue}{yellow}{a b}
+textord	MathJax-src,RaTeX	\flat
+!not allowed in a formula	RaTeX,latex2mathml	\footnotesize x
+textord	MathJax-src,RaTeX	\forall
+!Unexpected end of input	KaTeX,RaTeX	\frac
+genfrac	KaTeX,RaTeX	\frac 1 2
+genfrac	KaTeX,RaTeX	\frac 1 {\mathinner{\langle{\psi}\rangle}}
+genfrac	KaTeX,RaTeX	\frac 2 3
+genfrac	RaTeX,mitex	\frac a b
+genfrac	RaTeX,mitex	\frac ab
+genfrac	RaTeX,latex2mathml,mitex,tex2math	\frac { 1 } { 2 }
+genfrac	MathJax-src,RaTeX,mitex,tex2math	\frac { a } { b }
+genfrac	KaTeX,RaTeX,latex2mathml	\frac12
+genfrac,atom,ordgroup,ordgroup	KaTeX,RaTeX	\frac[1]{2}{3}
+genfrac	MathJax-src,RaTeX,mitex,tex2math	\frac{ a }{ b }
+genfrac	RaTeX,tex2math	\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+genfrac	RaTeX,tex2math	\frac{-b \pm \sqrt{b^2-4ac}}{2a}
+genfrac	RaTeX,latex2mathml,mitex,tex2math	\frac{1}{2}
+!Unexpected end of input	RaTeX,tex2math	\frac{a}
+genfrac	MathJax-src,RaTeX,mitex,tex2math	\frac{a}{b}
+!Unexpected end of input	KaTeX,RaTeX	\frac{}
+genfrac	KaTeX,RaTeX	\frac{}{}
+atom	MathJax-src,RaTeX	\frown
+!not allowed in a formula	KaTeX,RaTeX	\futurelet\foo\frac1{2+\foo}
+op	MathJax-src,RaTeX	\gcd
+atom	MathJax-src,RaTeX	\ge
+styling	KaTeX,RaTeX	\genfrac ( ] {0.06em}{0}{a}{b+c}
+genfrac	KaTeX,RaTeX	\genfrac ( ] {0.8pt}{}{a}{b+c}
+genfrac	KaTeX,RaTeX	\genfrac {} {} {0.8pt}{}{a}{b+c}
+atom	MathJax-src,RaTeX	\geq
+atom	MathJax-src,RaTeX	\gets
+atom	MathJax-src,RaTeX	\gg
+atom	RaTeX,latex2mathml	\gggtr
+atom	KaTeX,latex2mathml	\gt
+atom	RaTeX,latex2mathml	\gvertneqq
+textord	MathJax-src,RaTeX	\hbar
+!not allowed in a formula	MathJax-src,RaTeX	\heartsuit
+!valid only within array	KaTeX,MathJax-src	\hline
+op	MathJax-src,RaTeX,latex2mathml	\hom
+atom	MathJax-src,RaTeX	\hookleftarrow
+atom	MathJax-src,RaTeX	\hookrightarrow
+smash	KaTeX,RaTeX	\hphantom{x}
+!not allowed in a formula	KaTeX,RaTeX	\href{http://example.com/}{\sin}
+!not allowed in a formula	KaTeX,RaTeX	\href{}{example here}
+!not allowed in a formula	KaTeX,RaTeX	\hskip1em\relax^2
+!not allowed in a formula	KaTeX,RaTeX	\hskip{1em}
+!not allowed in a formula	KaTeX,RaTeX	\hspace{1em}
+!not allowed in a formula	MathJax-src,latex2mathml	\idotsint
+op	MathJax-src,RaTeX	\iiint
+op	MathJax-src,RaTeX	\iint
+mathord	MathJax-src,RaTeX	\imath
+atom	MathJax-src,RaTeX	\in
+op	MathJax-src,RaTeX	\inf
+operatorname	KaTeX,RaTeX,latex2mathml	\injlim
+op	KaTeX,RaTeX	\int
+supsub,textord	KaTeX,RaTeX	\int\limits_2^2 3
+supsub	KaTeX,RaTeX	\int\nolimits\limits_2^2
+supsub,mathord,atom,mathord,atom,kern,mathord,mathord	RaTeX,texmath	\int_0^1 f(x)\,dx
+supsub	KaTeX,RaTeX	\int_2^2\limits
+op	MathJax-src,RaTeX,latex2mathml	\intop
+mathord	MathJax-src,RaTeX	\iota
+!not allowed in a formula	KaTeX,RaTeX	\it xyz
+mathord	MathJax-src,RaTeX	\jmath
+mathord	MathJax-src,RaTeX	\kappa
+op	MathJax-src,RaTeX,latex2mathml	\ker
+!not allowed in a formula	KaTeX,RaTeX	\kern-1em
+!not allowed in a formula	KaTeX,RaTeX	\kern1em
+!not allowed in a formula	KaTeX,RaTeX	\kern{-1em}
+!not allowed in a formula	KaTeX,RaTeX	\kern{1em}
+mclass	KaTeX,RaTeX,latex2mathml	\ket{\psi}
+atom	RaTeX,latex2mathml	\lVert
+mathord	MathJax-src,RaTeX	\lambda
+atom	MathJax-src,RaTeX	\land
+atom	MathJax-src,RaTeX,latex2mathml	\ldotp
+atom	MathJax-src,RaTeX	\ldots
+atom	MathJax-src,RaTeX	\le
+leftright	KaTeX,RaTeX	\left( \dfrac{x}{y} \middle| \dfrac{y}{z} \right)
+leftright	KaTeX,RaTeX	\left( \dfrac{x}{y} \right)
+leftright	KaTeX,RaTeX	\left( \dfrac{x}{y} \right.
+leftright	RaTeX,tex2math,texmath	\left( \frac{a}{b} \right)
+leftright	MathJax-src,tex2math	\left( a \middle| b \right)
+leftright	RaTeX,texmath	\left( x \middle| y \right)
+leftright	RaTeX,latex2mathml,tex2math	\left( x \right)
+leftright	RaTeX,tex2math,texmath	\left(\frac{a}{b}\right)
+leftright	MathJax-src,tex2math	\left(a\middle|b\right)
+leftright	RaTeX,latex2mathml,tex2math	\left(x\right)
+leftright	KaTeX,RaTeX	\left< \right>
+leftright	KaTeX,RaTeX	\left<\frac{1}{x}\right>
+leftright	KaTeX,RaTeX	\left\langle \right\rangle
+leftright	KaTeX,RaTeX	\left\lparen \right\rparen
+atom	MathJax-src,RaTeX	\leftarrow
+atom	MathJax-src,RaTeX	\leftharpoondown
+atom	MathJax-src,RaTeX	\leftharpoonup
+atom	MathJax-src,RaTeX	\leftrightarrow
+atom	RaTeX,texmath	\leq
+op	MathJax-src,RaTeX,latex2mathml	\lg
+op	MathJax-src,RaTeX	\lim
+operatorname	KaTeX,MathJax-src,RaTeX,latex2mathml	\liminf
+operatorname	KaTeX,MathJax-src,RaTeX,latex2mathml	\limsup
+atom	MathJax-src,RaTeX	\ll
+!not allowed in a formula	MathJax-src,latex2mathml	\llap{x}
+atom	RaTeX,latex2mathml	\llless
+op	MathJax-src,RaTeX	\ln
+textord	MathJax-src,RaTeX	\lnot
+op	MathJax-src,RaTeX	\log
+atom	MathJax-src,RaTeX	\longleftarrow
+atom	MathJax-src,RaTeX	\longleftrightarrow
+atom	MathJax-src,RaTeX	\longmapsto
+atom	MathJax-src,RaTeX	\lor
+atom	KaTeX,RaTeX,latex2mathml	\lt
+atom	RaTeX,latex2mathml	\lvert
+atom	RaTeX,latex2mathml	\lvertneqq
+atom	MathJax-src,RaTeX	\mapsto
+font	KaTeX,RaTeX	\mathbb{R \neq \mathrm{R}}
+font	KaTeX,RaTeX,latex2mathml,tex2math	\mathbb{R}
+font	RaTeX,tex2math,texmath	\mathbf{A}
+font	KaTeX,RaTeX	\mathbf{a\mathrm{b}c}
+font	MathJax-src,RaTeX	\mathbf{x}
+mclass	RaTeX,latex2mathml,tex2math	\mathbin{+}
+mathchoice	RaTeX,latex2mathml	\mathchoice{D}{T}{S}{SS}
+mclass	KaTeX,RaTeX	\mathinner{\langle{\psi}\rangle}
+font	KaTeX,RaTeX	\mathit{xyz}
+!not allowed in a formula	RaTeX,latex2mathml	\mathllap{x}
+mclass	RaTeX,latex2mathml	\mathord{x}
+mclass	RaTeX,latex2mathml,tex2math	\mathrel{=}
+!not allowed in a formula	KaTeX,RaTeX	\mathrlap{\,/}{=}
+font,mathord	RaTeX,tex2math	\mathrm{d}x
+font	KaTeX,RaTeX	\mathsf{xyz}
+vphantom	KaTeX,RaTeX,latex2mathml	\mathstrut
+font	KaTeX,RaTeX	\mathtt{xyz}
+!not allowed in a formula	KaTeX,RaTeX	\message{Hello, world}
+!must be within	MathJax-src,latex2mathml	\middle|
+op	MathJax-src,RaTeX	\min
+!not allowed in a formula	KaTeX,RaTeX	\mkern 1mu
+atom	MathJax-src,RaTeX	\models
+atom	MathJax-src,RaTeX	\mp
+textord	MathJax-src,RaTeX	\nabla
+textord	MathJax-src,RaTeX	\natural
+mclass	MathJax-src,RaTeX	\ne
+atom	MathJax-src,RaTeX	\nearrow
+textord	MathJax-src,RaTeX	\neg
+mclass	MathJax-src,RaTeX	\neq
+!not allowed in a formula	KaTeX,RaTeX	\newcommand\foo[1]{#1^2}\foo x+\foo{y}
+!not allowed in a formula	KaTeX,RaTeX	\newcommand\foo{x^2}\foo+\foo
+atom	RaTeX,latex2mathml	\ngeqq
+atom	MathJax-src,RaTeX	\ni
+!not allowed in a formula	KaTeX,RaTeX	\noexpand\foo y
+mclass,spacing,atom,mclass,spacing,atom,mclass,spacing,atom,mclass,spacing,atom,mclass,spacing,atom,mclass,spacing,atom	KaTeX,RaTeX	\not=\not<\not>\not\leq\not\geq\not\in
+mclass	MathJax-src,RaTeX,tex2math	\notin
+atom	RaTeX,latex2mathml	\nshortmid
+atom	RaTeX,latex2mathml	\nshortparallel
+atom	RaTeX,latex2mathml	\nsubseteqq
+mathord	MathJax-src,RaTeX	\nu
+atom	MathJax-src,RaTeX	\nwarrow
+atom	MathJax-src,RaTeX	\odot
+op	MathJax-src,RaTeX	\oiiint
+op	MathJax-src,RaTeX	\oiint
+mathord	MathJax-src,RaTeX	\omega
+mathord	MathJax-src,RaTeX,latex2mathml	\omicron
+atom	MathJax-src,RaTeX	\ominus
+operatorname	KaTeX,RaTeX	\operatorname*{arg\,min}
+supsub,mathord	KaTeX,RaTeX	\operatorname*{x*Π∑\Pi\sum\frac a b}_y x
+operatorname	KaTeX,RaTeX	\operatorname{x*Π∑\Pi\sum\frac a b}
+atom	MathJax-src,RaTeX	\oplus
+atom	KaTeX,RaTeX	\origof
+atom	MathJax-src,RaTeX	\oslash
+atom	MathJax-src,RaTeX	\otimes
+genfrac	KaTeX,RaTeX	\over x
+supsub	KaTeX,RaTeX	\overbrace{x}^2
+horizBrace	KaTeX,latex2mathml	\overbracket{x}
+overline	MathJax-src,latex2mathml	\overline{a}
+overline	KaTeX,RaTeX	\overline{x}
+accent	KaTeX,RaTeX	\overrightarrow{AB}
+accent	KaTeX,RaTeX	\overrightarrow{x}
+mclass	MathJax-src,tex2math	\overset{a}{b}
+atom	MathJax-src,RaTeX	\owns
+atom	MathJax-src,RaTeX	\parallel
+textord	MathJax-src,RaTeX	\partial
+!not allowed in a formula	MathJax-src,tex2math	\pdv{f}{x}{y}
+atom	MathJax-src,RaTeX	\perp
+phantom	KaTeX,RaTeX	\phantom{x}
+op	KaTeX,RaTeX	\plim
+pmb	KaTeX,RaTeX	\pmb{=}
+pmb	KaTeX,RaTeX	\pmb{\frac{x^2}{x_1}}
+pmb	KaTeX,RaTeX	\pmb{\mu}
+pmb	KaTeX,RaTeX	\pmb{}
+atom	MathJax-src,RaTeX	\prec
+atom	MathJax-src,RaTeX	\preceq
+operatorname	KaTeX,RaTeX,latex2mathml	\projlim
+atom	MathJax-src,RaTeX	\propto
+!not allowed in a formula	KaTeX,RaTeX	\providecommand\foo{x^2}\foo+\foo
+mathord	MathJax-src,RaTeX	\psi
+!not allowed in a formula	MathJax-src,RaTeX	\pu{1,2E3 kJ}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{1,2e3 kJ}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{1.2E3 kJ}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{1.2e3 kJ}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 J s}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 J*s}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 kJ mol-1}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 kJ*mol-1}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 kJ//mol}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 kJ/mol}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 kJ}
+!not allowed in a formula	MathJax-src,RaTeX	\pu{123 mm2}
+atom	RaTeX,latex2mathml	\rVert
+!not allowed in a formula	KaTeX,RaTeX	\raisebox{-5pt}{text}
+!not allowed in a formula	KaTeX,RaTeX	\raisebox{5pt}{text}
+textord	MathJax-src,RaTeX	\real
+!not allowed in a formula	KaTeX,RaTeX	\redx
+!not allowed in a formula	KaTeX,RaTeX	\renewcommand{\foo}{x^2}\foo+\foo
+mathord	MathJax-src,RaTeX	\rho
+!Expected 'EOF'	RaTeX,latex2mathml	\right)
+atom	RaTeX,texmath	\rightarrow
+atom	MathJax-src,RaTeX	\rightharpoondown
+atom	MathJax-src,RaTeX	\rightharpoonup
+atom	MathJax-src,RaTeX	\rightleftharpoons
+!not allowed in a formula	KaTeX,RaTeX	\rlap{\,/}{=}
+!not allowed in a formula	KaTeX,RaTeX	\rm xyz
+!not allowed in a formula	KaTeX,RaTeX	\rule[0.2em]{1em}{1em}
+!not allowed in a formula	KaTeX,RaTeX	\rule{ 01.24ex}{2.450 em }
+!not allowed in a formula	KaTeX,RaTeX	\rule{-1em}{- 0.2em}
+!not allowed in a formula	KaTeX,RaTeX,latex2mathml	\rule{1em}{2em}
+!not allowed in a formula	KaTeX,RaTeX	\rule{1ex}{2em}
+atom	RaTeX,latex2mathml	\rvert
+styling	KaTeX,RaTeX	\scriptscriptstyle x
+styling	KaTeX,RaTeX	\scriptstyle x
+atom	MathJax-src,RaTeX	\searrow
+op	MathJax-src,RaTeX	\sec
+atom	MathJax-src,RaTeX	\setminus
+atom,kern,mathord,atom,mathord,atom,textord,textord,mathord,textord,kern,atom	KaTeX,RaTeX	\set{x|x<5|S|}
+!not allowed in a formula	KaTeX,RaTeX	\sf xyz
+textord	MathJax-src,RaTeX	\sharp
+atom	RaTeX,latex2mathml	\shortmid
+op,mathord	MathJax-src,RaTeX	\sin x
+op,atom,mathord,atom	MathJax-src,tex2math	\sin(x)
+supsub,atom,mathord,atom,atom,supsub,atom,mathord,atom,atom,textord	RaTeX,tex2math	\sin^2(x) + \cos^2(x) = 1
+op	MathJax-src,RaTeX	\sinh
+!not allowed in a formula	MathJax-src,latex2mathml	\skew7\hat A
+atom	RaTeX,latex2mathml	\smallfrown
+op	MathJax-src,RaTeX,latex2mathml	\smallint
+atom	RaTeX,latex2mathml	\smallsmile
+!not allowed in a formula	KaTeX,RaTeX	\smash[]{x}
+!not allowed in a formula	KaTeX,MathJax-src,RaTeX,latex2mathml	\smash[b]{x}
+!not allowed in a formula	MathJax-src,latex2mathml	\smash[t]{x}
+!not allowed in a formula	KaTeX,MathJax-src,RaTeX,latex2mathml	\smash{x}
+atom	MathJax-src,RaTeX	\smile
+!not allowed in a formula	KaTeX,RaTeX	\sout{x}
+!not allowed in a formula	MathJax-src,RaTeX	\spadesuit
+atom	MathJax-src,RaTeX	\sqcap
+atom	MathJax-src,RaTeX	\sqcup
+!Expected group	KaTeX,MathJax-src	\sqrt
+sqrt	KaTeX,RaTeX,latex2mathml	\sqrt[3]{2}
+sqrt	RaTeX,tex2math,texmath	\sqrt[3]{x}
+!not allowed in a formula	KaTeX,RaTeX	\sqrt[\color{red} 3]{x}
+!not allowed in a formula	KaTeX,RaTeX	\sqrt[\small 3]{x}
+sqrt	MathJax-src,RaTeX	\sqrt[n]{x}
+sqrt	KaTeX,RaTeX,latex2mathml	\sqrt{2}
+sqrt	tex2math,texmath	\sqrt{x+1}
+sqrt	RaTeX,tex2math	\sqrt{x^2 + y^2}
+sqrt	KaTeX,MathJax-src,RaTeX,tex2math	\sqrt{x}
+!Expected group	KaTeX,MathJax-src	\sqrt}
+atom	MathJax-src,RaTeX	\sqsubseteq
+atom	MathJax-src,RaTeX	\sqsupseteq
+atom	MathJax-src,RaTeX	\star
+atom	MathJax-src,RaTeX	\subset
+atom	MathJax-src,RaTeX	\subseteq
+op	RaTeX,mitex	\sum
+supsub,textord	KaTeX,RaTeX	\sum\nolimits_3^4 4
+supsub	RaTeX,latex2mathml	\sum\nolimits_{i=0}^{n}
+!not allowed in a formula	KaTeX,RaTeX	\sum_{\clap{ABCDEFG}}
+supsub,mathord,atom,mathord,atom,mathord,atom	KaTeX,RaTeX,texmath	\sum_{\substack{ 0<i<m \\ 0<j<n }} P(i,j)
+supsub,mathord	tex2math,texmath	\sum_{i=1}^{n} i
+textord	MathJax-src,latex2mathml	\surd
+!not allowed in a formula	KaTeX,RaTeX	\tag{hi}x+y
+styling	MathJax-src,RaTeX,tex2math	\tbinom{n}{k}
+!not allowed in a formula	KaTeX,RaTeX	\text x
+!not allowed in a formula	KaTeX,RaTeX	\text {moo}
+!not allowed in a formula	KaTeX,RaTeX	\textcolor{#fA6fA6}{x}
+!not allowed in a formula	KaTeX,RaTeX	\textcolor{#fA6}{x}
+!not allowed in a formula	KaTeX,RaTeX	\textcolor{#ff000080}{x}
+!not allowed in a formula	KaTeX,RaTeX	\textcolor{fA6fA6}{x}
+!not allowed in a formula	MathJax-src,RaTeX	\textcopyright
+!not allowed in a formula	KaTeX,RaTeX	\textsf{\textit{R}G\textbf{B}}
+genfrac	KaTeX,RaTeX	\textstyle 1 \over 2
+!not allowed in a formula	KaTeX,RaTeX	\text{ a \ }
+!not allowed in a formula	KaTeX,tex2math	\text{ }
+!not allowed in a formula	KaTeX,RaTeX	\text{\ae\AE\oe\OE\o\O\ss}
+!not allowed in a formula	KaTeX,RaTeX	\text{\i\j}
+!not allowed in a formula	KaTeX,RaTeX	\text{\sect}\sdot\sub\sube\supe
+!not allowed in a formula	KaTeX,RaTeX	\text{\sout{abc}}
+!not allowed in a formula	KaTeX,RaTeX	\text{\textellipsis !}
+!not allowed in a formula	KaTeX,RaTeX	\text{\textit{R}}
+!not allowed in a formula	KaTeX,RaTeX	\text{a \vdots b ⋮ d}
+!not allowed in a formula	KaTeX,RaTeX	\text{a b}
+!not allowed in a formula	KaTeX,RaTeX	\text{a~ b}
+!not allowed in a formula	KaTeX,RaTeX	\text{graph: $y = mx + b$}
+!not allowed in a formula	KaTeX,RaTeX	\text{graph: \(y = mx + b\)}
+!not allowed in a formula	KaTeX,RaTeX	\text{hello $x + \text{world $y$} + z$}
+!not allowed in a formula	KaTeX,RaTeX	\text{hello world}
+!not allowed in a formula	KaTeX,RaTeX	\text{sin}^2
+!not allowed in a formula	KaTeX,RaTeX	\text{ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåèéêëìíîïñòóôõöùúûüýÿÆÇÐØÞßæçðøþ}
+!not allowed in a formula	KaTeX,RaTeX	\text{ěščřžůřťďňőİı}
+!not allowed in a formula	KaTeX,RaTeX	\text{БГДЖЗЙЛФЦШЫЮЯ}
+!not allowed in a formula	KaTeX,RaTeX	\text{ԱԲԳաբգ}
+!not allowed in a formula	KaTeX,RaTeX	\text{नमस्ते}
+!not allowed in a formula	KaTeX,RaTeX	\text{გამარჯობა}
+!not allowed in a formula	KaTeX,RaTeX	\text{✌}
+!not allowed in a formula	KaTeX,RaTeX	\text{私はバナナです}
+!not allowed in a formula	KaTeX,RaTeX	\text{여보세요}
+styling	RaTeX,latex2mathml	\tfrac{1}{2}
+styling	RaTeX,tex2math	\tfrac{a}{b}
+mathord	MathJax-src,RaTeX	\theta
+atom	RaTeX,latex2mathml	\thickapprox
+atom	RaTeX,latex2mathml	\thicksim
+atom	MathJax-src,RaTeX,texmath	\times
+atom	MathJax-src,RaTeX,latex2mathml	\to
+textord	MathJax-src,RaTeX	\top
+textord	MathJax-src,RaTeX	\triangle
+atom	MathJax-src,RaTeX	\triangleleft
+atom	MathJax-src,RaTeX	\triangleright
+!not allowed in a formula	KaTeX,RaTeX	\tt xyz
+atom	MathJax-src,RaTeX	\ulcorner
+!not allowed in a formula	KaTeX,RaTeX	\underbar{X}
+supsub	KaTeX,RaTeX	\underbrace{x}_2
+accentUnder	KaTeX,RaTeX	\underrightarrow{x}
+atom	MathJax-src,RaTeX	\uplus
+mathord	MathJax-src,RaTeX	\upsilon
+!not allowed in a formula	KaTeX,RaTeX	\url{http://example.com/}
+!not allowed in a formula	KaTeX,RaTeX	\url{}
+mathord	MathJax-src,RaTeX	\varepsilon
+operatorname	KaTeX,RaTeX,latex2mathml	\varinjlim
+operatorname	KaTeX,RaTeX	\varliminf
+operatorname	KaTeX,RaTeX	\varlimsup
+mathord	MathJax-src,RaTeX	\varphi
+mathord	MathJax-src,RaTeX	\varpi
+operatorname	KaTeX,RaTeX	\varprojlim
+mathord	MathJax-src,RaTeX	\varrho
+mathord	MathJax-src,RaTeX	\varsigma
+atom	RaTeX,latex2mathml	\varsubsetneqq
+atom	RaTeX,latex2mathml	\varsupsetneq
+atom	RaTeX,latex2mathml	\varsupsetneqq
+mathord	MathJax-src,RaTeX	\vartheta
+vcenter	MathJax-src,RaTeX,latex2mathml	\vcenter{x}
+atom	MathJax-src,RaTeX	\vdash
+ordgroup	MathJax-src,RaTeX	\vdots
+supsub	KaTeX,RaTeX	\vec{x}^2
+atom	MathJax-src,RaTeX	\vee
+!not allowed in a formula	KaTeX,latex2mathml	\verb|hello world|
+atom	MathJax-src,RaTeX	\wedge
+accent	KaTeX,RaTeX	\widecheck{AB}
+accent	KaTeX,RaTeX,latex2mathml	\widecheck{x}
+accent	KaTeX,RaTeX	\widehat{AB}
+accent	MathJax-src,RaTeX	\widehat{abc}
+accent	KaTeX,RaTeX	\widehat{x}
+textord	MathJax-src,RaTeX	\wp
+atom	MathJax-src,RaTeX	\wr
+enclose	MathJax-src,RaTeX,tex2math	\xcancel{x}
+mathord	MathJax-src,RaTeX	\xi
+xArrow	KaTeX,latex2mathml	\xrightarrow x
+xArrow	KaTeX,RaTeX	\xrightarrow[under]{over}
+xArrow	KaTeX,RaTeX	\xrightarrow{x}
+mathord	MathJax-src,RaTeX	\zeta
+textord,mathord,textord	RaTeX,latex2mathml	\|x\|
+supsub	KaTeX,RaTeX,latex2mathml	^3
+supsub	KaTeX,RaTeX	^3_2
+supsub	KaTeX,RaTeX,texmath	_2
+supsub	KaTeX,RaTeX	_2^3
+supsub	MathJax-src,latex2mathml	_3
+mathord	KaTeX,MathJax-src,RaTeX	a
+!Expected 'EOF'	RaTeX,tex2math	a & b \\ c & d
+genfrac	KaTeX,MathJax-src	a \atop b
+mathord,mathchoice,mclass,mathchoice,mathord	MathJax-src,RaTeX,tex2math	a \bmod b
+genfrac	KaTeX,latex2mathml	a \choose b
+mathord,mclass,spacing,atom,mathord	MathJax-src,tex2math	a \not= b
+genfrac	KaTeX,MathJax-src,mitex	a \over b
+mathord,mathord	KaTeX,MathJax-src,RaTeX	a b
+genfrac	KaTeX,RaTeX	a+b \brace c+d
+genfrac	KaTeX,RaTeX	a+b \brack c+d
+mathord,atom,mathord	KaTeX,RaTeX	a=b
+!line breaks	KaTeX,RaTeX	a\\ [b]
+mathord,atom,mathord	RaTeX,latex2mathml	a\centerdot b
+!not allowed in a formula	RaTeX,tex2math	a\mkern18mu b
+!not allowed in a formula	KaTeX,RaTeX	a\mkern1mub
+!not allowed in a formula	MathJax-src,RaTeX	a\newline b
+supsub	RaTeX,tex2math	a_i
+supsub	KaTeX,RaTeX	a_{\angl n}
+mathord,mathord	KaTeX,MathJax-src,RaTeX	ab
+mathord,mathord,mathord	RaTeX,mitex,tex2math	abc
+mathord,spacing,mathord	KaTeX,MathJax-src,RaTeX	a~b
+supsub	KaTeX,RaTeX	e^\mathbf{x}
+supsub	KaTeX,tex2math	f'
+supsub,atom,mathord,atom	RaTeX,latex2mathml	f'''(x)
+supsub,atom,mathord,atom	RaTeX,tex2math	f'(x)
+!not allowed in a formula	KaTeX,RaTeX	f(a,b)=\begin{cases}a+1&\text{if }b\text{ is odd}\\a&\text{if }b=0\\a-1&\text{otherwise}\end{cases}
+!line breaks	KaTeX,RaTeX	hello \\ world
+!not allowed in a formula	KaTeX,RaTeX	hello \newline world
+!not allowed in a formula	KaTeX,RaTeX	hello \newline[w]orld
+mathord	KaTeX,MathJax-src,RaTeX,latex2mathml,tex2math	x
+mathord,atom,textord	latex2mathml,tex2math	x + 1
+mathord,atom,genfrac	MathJax-src,RaTeX,tex2math,texmath	x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}
+mathord,atom,genfrac	MathJax-src,RaTeX,tex2math,texmath	x = \frac{-b\pm\sqrt{b^2-4ac}}{2a}
+!not allowed in a formula	tex2math,texmath	x = y \tag{1}
+genfrac	KaTeX,RaTeX	x \atop y
+supsub	KaTeX,RaTeX	x ^ y
+mathord,mathord	KaTeX,MathJax-src,RaTeX	x y
+mathord	KaTeX,RaTeX	x%y
+supsub	KaTeX,MathJax-src,RaTeX	x''''
+supsub	KaTeX,RaTeX	x''_2
+supsub	RaTeX,latex2mathml	x'^2
+mathord,atom,textord	latex2mathml,tex2math	x+1
+mathord,atom,genfrac	MathJax-src,RaTeX,tex2math,texmath	x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+!not allowed in a formula	tex2math,texmath	x=y \tag{1}
+!Expected group	KaTeX,MathJax-src	x^
+supsub	KaTeX,MathJax-src,RaTeX,tex2math	x^2
+supsub,atom,supsub	KaTeX,tex2math	x^2+y^2
+!Double superscript	MathJax-src,RaTeX	x^2^3
+!not allowed in a formula	KaTeX,RaTeX	x^\relax 2
+supsub	KaTeX,RaTeX	x^y
+supsub	KaTeX,RaTeX	x^{2+3}
+supsub	KaTeX,RaTeX	x^{x^x}
+!Expected group	KaTeX,MathJax-src	x_
+supsub,atom,atom,atom,supsub	RaTeX,latex2mathml	x_1 + \dotsb + x_n
+supsub,atom,atom,atom,supsub	RaTeX,latex2mathml	x_1 +\dotsb + x_n
+supsub	KaTeX,RaTeX	x_2''
+!Double subscript	MathJax-src,RaTeX	x_2_3
+supsub	KaTeX,MathJax-src	x_3
+!not allowed in a formula	KaTeX,RaTeX	x_\relax 2
+supsub	RaTeX,texmath	x_i^2
+supsub	KaTeX,RaTeX	x_{x_x}
+mathord,mathord	KaTeX,MathJax-src,RaTeX	xy
+!Expected 'EOF'	MathJax-src,RaTeX	x}
+genfrac	KaTeX,RaTeX	{1 \over 2} \over 3
+!not allowed in a formula	KaTeX,RaTeX	{=}\llap{/\,}
+!not allowed in a formula	KaTeX,RaTeX	{=}\mathllap{/\,}
+genfrac	KaTeX,RaTeX	{\textstyle 1} \over 2
+ordgroup	RaTeX,latex2mathml	{a}
+!Expected '}'	MathJax-src,RaTeX	{x
+spacing	KaTeX,MathJax-src	~
+accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,mathord,mathord,accent,mathord	KaTeX,RaTeX	ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåèéêëìíîïñòóôõöùúûüýÿÇÐÞçþ
+accent,accent	KaTeX,RaTeX	íȷ́
+accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,accent,textord	KaTeX,RaTeX	ěščřžůřťďňőİı
+textord,textord,textord,textord,textord,textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	ΓΔΘΛΞΠΣΥΦΨΩ
+mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord,mathord	KaTeX,RaTeX	αβγδεϵζηθϑικλμνξοπϖρϱςστυφϕχψω
+textord,textord,textord,textord,textord,textord,textord,textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	БГДЖЗЙЛФЦШЫЮЯ
+textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	ԱԲԳաբգ
+textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	नमस्ते
+textord,textord,textord,textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	გამარჯობა
+textord	KaTeX,RaTeX	✌
+mclass,mathord,mclass	KaTeX,RaTeX	⟦ x ⟧
+mclass,mathord,mclass	KaTeX,RaTeX	⟦x⟧
+textord,textord,textord,textord,textord,textord,textord	KaTeX,RaTeX	私はバナナです
+textord,textord,textord,textord	KaTeX,RaTeX	여보세요
+mathord	MathJax-src,RaTeX	𝐀

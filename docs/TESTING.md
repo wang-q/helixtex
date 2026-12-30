@@ -22,6 +22,27 @@ cargo llvm-cov --locked --lib --tests --summary-only --fail-under-lines 95
 cargo llvm-cov report --html
 ```
 
+## 两个项目共同采用的测试
+
+两个或更多参考项目都采用的测试要在 HelixTeX 中覆盖。同一项目中的多份文件只计一次。
+RaTeX 的对照文件复用了部分 KaTeX 例子，两个项目都采用同一输入并不表示两者独立验证过结果。
+
+在本地备齐下表七个仓库后，运行 `python3 tools/shared_cases.py --check`。
+不带 `--check` 时逐条列出输入、各项目的文件名与行号。
+更新参考源码后，按报告复核新增和失去来源的记录，保留仍有意义的回归测试。
+检查器读取测试中的字面量、TeX 文件和对照清单，按完整的命令词元比较数学空白的差异。
+动态拼接的公式、循环生成的用例和不同输入表达的同一规则仍需对照源码人工核对。
+
+[共同输入清单](../tests/grammar/shared.tsv)每行依次写预期结果、项目名和输入，用制表符分开。
+`␀` 表示空输入，`␊` 和 `␉` 表示换行和制表符。成功时核对顶层节点的顺序，`empty` 表示空树，
+以 `!` 开头的预期核对错误信息中的关键字。白名单外的命令按拒绝输入检查。
+初始清单以本项目解析结果为回归基线。涉及参数归属、错误位置和嵌套结构的共同规则，
+另在[结构测试](../tests/grammar/shared.rs)和各语法模块中按参考断言检查。
+运行 `cargo test --locked --test grammar shared::` 无需下载参考项目。
+
+本次核对使用 KaTeX `2b6468e`、MathJax-src `df47dee`、RaTeX `f04aba5`、
+latex2mathml `cc118d6`、MiTeX `4a5fefb`、tex2math `6f9a213` 和 texmath `688e348`。
+
 ## 分轮补充回归测试
 
 每轮选择一组新的语法组合，先运行受影响的测试程序，再运行 `cargo test --locked`。

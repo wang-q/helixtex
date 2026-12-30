@@ -30,3 +30,7 @@
   contextual dots for Unicode operators and their command forms.
 - Test macro argument copies, scoped styles, nested arrays, fence ownership,
   malformed arguments and depth accounting across adjacent arguments.
+- Check shared TeX inputs from seven reference suites against the math
+  subset and audit the offline corpus for missing cases.
+- Reject unescaped closing braces and alignment separators in place of
+  required arguments, reporting the original byte position.

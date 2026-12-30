@@ -318,3 +318,22 @@ fn optional_and_required_arguments_have_independent_depth_budgets_after_return()
         }
     }
 }
+
+#[test]
+fn missing_arguments_cannot_consume_group_or_cell_boundaries() {
+    for input in [
+        r"\sqrt}",
+        "x^}",
+        "x_}",
+        r"\mathord}",
+        r"\sqrt&",
+        r"\begin{matrix}x^&y\end{matrix}",
+    ] {
+        let pos = input.find('&').or_else(|| input.find('}')).unwrap();
+        let err = parse(input).expect_err(input);
+        assert!(err.contains(&format!("position {pos}:")), "{input}: {err}");
+    }
+    for input in [r"\sqrt\}", r"x^\}", r"x_\&", r"\mathord\&"] {
+        assert!(parse(input).is_ok(), "{input}");
+    }
+}

@@ -6,6 +6,7 @@ mod environments;
 mod fractions;
 mod macros;
 mod operators;
+mod shared;
 
 fn one(input: &str) -> N {
     let mut nodes = parse(input).unwrap_or_else(|e| panic!("{input}: {e}"));
