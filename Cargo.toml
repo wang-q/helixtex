@@ -1,7 +1,7 @@
 [package]
 name = "helixtex"
 description = "A standalone parser for a mathematical subset of TeX"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.97.1"
 license = "MIT"

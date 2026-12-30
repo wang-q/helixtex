@@ -1,6 +1,6 @@
 # HelixTeX
 
-Current release: unpublished
+Current release: 0.1.0
 
 HelixTeX parses one mathematical TeX formula into an owned Rust syntax tree.
 It uses only the standard library. The caller chooses fonts, lays out the

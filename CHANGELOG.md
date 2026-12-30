@@ -2,6 +2,8 @@
 
 ## Unreleased - ReleaseDate
 
+## 0.1.0 - 2026-12-30
+
 HelixTeX is the standalone mathematical TeX parser extracted from HelixLang.
 It requires Rust 1.97.1 or later and uses only the standard library.
 
