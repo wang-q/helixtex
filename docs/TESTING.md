@@ -32,6 +32,18 @@ cargo llvm-cov report --html
 | 环境与换行 | [环境入口](../src/functions/environment.rs)、[行列解析](../src/environments.rs) | 核对嵌套环境结束后恢复外层范围 |
 | 模板与资源限制 | [展开器](../src/macro_expander.rs)、[模板](../src/macro_expander/template.rs)、[预算](../src/macro_expander/budget.rs) | 核对模板内部操作不可直接输入，超限后新公式仍可解析 |
 
+## 容易漏掉的边界
+
+- 矩阵末尾的 `&` 增加一个空单元格。`a\\z&` 的两行分别有一格和两格，第二行仍含 `z`。
+  `a\\` 只有一行。用 `smallmatrix` 和 `\substack` 复查末尾换行时，还要保留中间的空行和显式的 `{}`。
+- `\sqrt[{i}{j}]x` 的根指数有两个独立的组。组内的 `]` 不结束可选参数。
+  `\frac23^4` 的上标属于分式，`\frac2^34` 缺少合法的第二个参数。
+- `\above` 的尺寸允许符号和数字之间、数字和单位之间有空白。`{- .5 pt}` 合法，
+  `{1 2pt}` 不能拼成 `12pt`。同一规则也用于矩阵行距和 `\genfrac` 的横线宽度。
+- `\Braket` 按 MathJax 的双线写法保留 `||` 与 `\|`，两者都生成一个 `\middle\Vert`。
+  KaTeX 的 `\Braket` 模板将双线映成单线，不能直接用作这条断言的期望值。
+  `\Set` 只替换第一个顶层分隔符，`\set` 只替换第一个顶层字面 `|`。
+
 ## 参考源码
 
 本地的 `ref/` 由 Git 忽略。运行测试、构建和打包都无需下载这些仓库。
@@ -40,9 +52,9 @@ cargo llvm-cov report --html
 | GitHub 仓库 | 仓库内的入口 | 适合核对的内容 |
 | --- | --- | --- |
 | KaTeX/KaTeX | `test/katex-spec.ts` | 等价写法、上下标和错误输入 |
-| mathjax/MathJax-src | `testsuite/tests/input/tex/Ams.test.ts` | 分式参数、矩阵和对齐 |
+| mathjax/MathJax-src | `testsuite/tests/input/tex/Ams.test.ts`、`Braket.test.ts` 及其快照 | 分式参数、矩阵、对齐和双竖线 |
 | mitex-rs/mitex | `crates/mitex-parser/tests/` | 参数归属和组合测试 |
 | twn39/tex2math | `src/tests/depth_test.rs` | 嵌套上限 |
 | erweixin/RaTeX | `crates/ratex-parser/tests/expansion_allocations.rs` | 宏展开时的分配量 |
 | jgm/texmath | `test/regression/` | 用短公式复现问题 |
-| roniemartinez/latex2mathml | `tests/test_tokenizer.py`、`tests/test_walker.py` | 词元边界和树结构 |
+| roniemartinez/latex2mathml | `tests/test_tokenizer.py`、`tests/test_walker.py`、`tests/test_converter.py` 的 `test_empty_cell_is_a_cell` | 词元边界、树结构和空单元格 |

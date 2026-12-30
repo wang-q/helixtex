@@ -55,3 +55,32 @@ fn unicode_fences_remain_valid() {
         assert!(matches!(one(&input), N::LeftRight { left, right, .. } if left == l && right == r));
     }
 }
+
+#[test]
+fn middle_delimiters_belong_to_the_nearest_pair() {
+    let N::LeftRight { body, .. } =
+        one(r"\left.a\middle|\left[b\middle/c\right]\middle\Vert d\right)")
+    else {
+        panic!()
+    };
+    let [
+        _,
+        N::Middle { delim: first, .. },
+        N::LeftRight { body: inner, .. },
+        N::Middle { delim: last, .. },
+        _,
+    ] = body.as_slice()
+    else {
+        panic!("{body:?}")
+    };
+    assert_eq!(first, "|");
+    assert_eq!(last, r"\Vert");
+    assert!(matches!(inner.as_slice(), [_, N::Middle { delim, .. }, _] if delim == "/"));
+    for input in [
+        r"\left({x\right)}",
+        r"{\left(x}\right)",
+        r"\left(\left[a\right]\right)\middle|",
+    ] {
+        assert!(parse(input).is_err(), "{input}");
+    }
+}

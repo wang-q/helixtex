@@ -79,3 +79,39 @@ fn expansion_count_is_per_formula() {
     );
     assert!(matches!(one(r"\operatorname{f}"), N::OperatorName { .. }));
 }
+
+#[test]
+fn double_bar_spellings_have_the_same_separator_scope() {
+    for double in ["||", r"\|"] {
+        for (command, expected) in [("Set", &[r"\Vert"][..]), ("Braket", &[r"\Vert", r"\vert"])] {
+            let input = format!(r"\{command}{{{{a|b}}{double}c|d}}");
+            let N::LeftRight { body, .. } = one(&input) else {
+                panic!()
+            };
+            let separators: Vec<_> = body
+                .iter()
+                .filter_map(|node| match node {
+                    N::Middle { delim, .. } => Some(delim.as_str()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(separators, expected, "{input}");
+        }
+    }
+}
+
+#[test]
+fn lowercase_set_replaces_only_the_first_literal_bar() {
+    for (input, expected) in [
+        (r"\set{x||y|z}", [r"\mid", "|", "|"]),
+        (r"\set{x\|y|z|}", [r"\|", r"\mid", "|"]),
+    ] {
+        let nodes = parse(input).unwrap();
+        let bars: Vec<_> = nodes
+            .iter()
+            .filter_map(N::symbol_text)
+            .filter(|s| matches!(*s, r"\mid" | "|" | r"\|"))
+            .collect();
+        assert_eq!(bars, expected, "{input}");
+    }
+}

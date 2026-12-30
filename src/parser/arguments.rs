@@ -235,6 +235,10 @@ impl Parser<'_> {
         let (num, unit) = text
             .split_at_checked(text.len().checked_sub(2).ok_or_else(invalid)?)
             .ok_or_else(invalid)?;
+        // Braced sizes follow the same decimal grammar as bare sizes.
+        if !size_prefix(text) {
+            return Err(invalid());
+        }
         let number = num.replace(' ', "").parse::<f64>().map_err(|_| invalid())?;
         if !number.is_finite() {
             return Err(invalid());

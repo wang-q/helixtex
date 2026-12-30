@@ -228,6 +228,7 @@ impl<'a> MacroExpander<'a> {
         let start = self.future().clone();
         let mut tokens = Vec::new();
         let mut depth: i32 = 0;
+        let mut first_group_end = None;
         let end_tok;
 
         loop {
@@ -237,6 +238,9 @@ impl<'a> MacroExpander<'a> {
                 depth += 1;
             } else if tok.text == "}" {
                 depth -= 1;
+                if depth == 0 && first_group_end.is_none() {
+                    first_group_end = Some(tokens.len() + 1);
+                }
                 if depth == -1 {
                     return Err(ParseError::new("Extra }", Some(&tok)));
                 }
@@ -265,7 +269,8 @@ impl<'a> MacroExpander<'a> {
             tokens.push(tok);
         }
 
-        if start.text == "{" && tokens.last().is_some_and(|t| t.text == "}") {
+        // Strip braces only when a single group spans the entire argument.
+        if start.text == "{" && first_group_end == Some(tokens.len()) {
             tokens.pop();
             tokens.remove(0);
         }

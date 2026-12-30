@@ -106,8 +106,8 @@ fn parse_rows(parser: &mut Parser, config: ArrayConfig, style: StyleStr) -> Pars
         if next == "&" {
             parser.consume();
         } else if next == end_token {
-            // Keep the historical trailing-row behavior for each style.
-            if !empty || style == StyleStr::Script || (body.is_empty() && config.empty_single_row) {
+            // An alignment tab makes the row explicit even when all cells are empty.
+            if row.len() > 1 || !empty || (body.is_empty() && config.empty_single_row) {
                 body.push(row);
             }
 
@@ -337,6 +337,7 @@ fn handle_aligned(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
 fn handle_smallmatrix(ctx: &mut EnvContext) -> ParseResult<ParseNode> {
     let config = ArrayConfig {
         arraystretch: Some(0.5),
+        empty_single_row: true,
         ..Default::default()
     };
     let mut res = parse_array(ctx.parser, config, StyleStr::Script)?;
@@ -361,6 +362,7 @@ pub fn handle_substack(parser: &mut Parser) -> ParseResult<ParseNode> {
         }]),
         hskip_before_and_after: Some(false),
         arraystretch: Some(0.5),
+        empty_single_row: true,
         substack: true,
         ..Default::default()
     };

@@ -276,7 +276,7 @@ pub(crate) static BUILTINS: LazyLock<HashMap<&'static str, MacroDefinition>> = L
             ("\\braket", "\\mathinner{\\langle{#1}\\rangle}"),
             (
                 "\\Braket",
-                "\\bra@ket{\\left\\langle}{\\,\\middle\\vert\\,}{\\,\\middle\\vert\\,}{\\right\\rangle}",
+                "\\bra@ket{\\left\\langle}{\\,\\middle\\vert\\,}{\\,\\middle\\Vert\\,}{\\right\\rangle}",
             ),
             ("\\Bra", "\\left\\langle#1\\right|"),
             ("\\Ket", "\\left|#1\\right\\rangle"),
@@ -554,14 +554,18 @@ impl MacroExpander<'_> {
                 depth += 1;
             } else if t.text == "}" {
                 depth -= 1;
-            } else if depth == 0 && t.text == "|" && !(first_only && replaced) {
-                let replacement =
-                    if !double.is_empty() && iter.peek().is_some_and(|t| t.text == "|") {
-                        iter.next();
-                        &double
-                    } else {
-                        &middle
-                    };
+            } else if depth == 0
+                && !(first_only && replaced)
+                && (t.text == "|" || (t.text == r"\|" && !double.is_empty()))
+            {
+                let replacement = if t.text == r"\|" {
+                    &double
+                } else if !double.is_empty() && iter.peek().is_some_and(|t| t.text == "|") {
+                    iter.next();
+                    &double
+                } else {
+                    &middle
+                };
                 self.allocation_budget
                     .charge(token_cost(replacement), "braket replacement")?;
                 out.extend(replacement.iter().rev().cloned());

@@ -16,3 +16,8 @@
   signatures. Parse infix fractions and closing delimiters directly.
 - Allow multiline single-column subscripts with \substack outside
   matrices while keeping row breaks scoped to their containing array.
+- Keep trailing empty cells in arrays and avoid adding a row after a
+  final break in small matrices and substacks.
+- Preserve double separators in \Braket and \Set for both || and \|.
+- Keep adjacent groups intact in optional arguments. Reject split digits
+  and exponential notation in braced dimensions.

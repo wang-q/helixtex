@@ -156,3 +156,106 @@ fn numeric_and_group_errors() {
         assert!(parse(bad).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn scripts_follow_complete_unbraced_arguments() {
+    for input in [
+        r"\sqrt^23",
+        r"\frac^234",
+        r"\frac2^34",
+        r"\frac2_34",
+        r"\sqrt[3]^24",
+    ] {
+        assert!(parse(input).is_err(), "{input}");
+    }
+    for input in [r"\frac23^4", r"\sqrt\frac23^4", r"\sqrt[3]2^4"] {
+        let N::SupSub {
+            base: Some(base),
+            sup: Some(power),
+            ..
+        } = one(input)
+        else {
+            panic!("{input}")
+        };
+        assert_eq!(power.symbol_text(), Some("4"));
+        let fraction = match *base {
+            N::Sqrt { body, .. } => N::ord_argument(*body).pop().unwrap(),
+            other => other,
+        };
+        if input.contains("frac") {
+            let N::GenFrac { numer, denom, .. } = fraction else {
+                panic!("{input}")
+            };
+            assert_eq!(N::ord_argument(*numer)[0].symbol_text(), Some("2"));
+            assert_eq!(N::ord_argument(*denom)[0].symbol_text(), Some("3"));
+        } else {
+            assert_eq!(fraction.symbol_text(), Some("2"));
+        }
+    }
+}
+
+#[test]
+fn mixed_nesting_shares_a_depth_budget_but_siblings_do_not() {
+    let nested = |n| {
+        format!(
+            "{}{}x{}{}",
+            "{".repeat(n),
+            r"\left(".repeat(16),
+            r"\right)".repeat(16),
+            "}".repeat(n)
+        )
+    };
+    let at_limit = nested(16);
+    assert_eq!(parse(&at_limit.repeat(2)).unwrap().len(), 2);
+    assert!(parse(&nested(17)).unwrap_err().contains("Recursion limit"));
+}
+
+#[test]
+fn prime_runs_stay_with_the_base_on_either_side_of_a_subscript() {
+    for input in ["f_i'''", "f'''_i"] {
+        let N::SupSub {
+            base: Some(base),
+            sub: Some(sub),
+            sup: Some(sup),
+            ..
+        } = one(input)
+        else {
+            panic!()
+        };
+        assert_eq!(base.symbol_text(), Some("f"));
+        assert_eq!(sub.symbol_text(), Some("i"));
+        let primes = N::ord_argument(*sup);
+        assert_eq!(primes.len(), 3);
+        assert!(primes.iter().all(|p| p.symbol_text() == Some(r"\prime")));
+    }
+}
+
+#[test]
+fn optional_arguments_do_not_merge_adjacent_groups() {
+    for input in [
+        r"\sqrt[{i}{j}]x",
+        r"\xrightarrow[{i}{j}]x",
+        r"\sqrt[{i]}{j}]x",
+    ] {
+        let index = match one(input) {
+            N::Sqrt {
+                index: Some(index), ..
+            }
+            | N::XArrow {
+                below: Some(index), ..
+            } => index,
+            _ => panic!("{input}"),
+        };
+        let groups = N::ord_argument(*index);
+        let [
+            N::OrdGroup { body: first, .. },
+            N::OrdGroup { body: second, .. },
+        ] = groups.as_slice()
+        else {
+            panic!("{groups:?}")
+        };
+        assert_eq!(first[0].symbol_text(), Some("i"));
+        assert_eq!(first.len(), if input.contains("i]") { 2 } else { 1 });
+        assert_eq!(second[0].symbol_text(), Some("j"));
+    }
+}

@@ -159,3 +159,24 @@ fn scripts_cannot_attach_to_infix_commands() {
     }
     assert!(parse(r"a\over {}_i").is_ok());
 }
+
+#[test]
+fn bar_dimensions_preserve_numeric_boundaries() {
+    for size in ["- .5 pt", "{- .5 pt}", "{- 0.50pt}"] {
+        let N::GenFrac {
+            bar_size: Some(width),
+            denom,
+            ..
+        } = one(&format!(r"a\above{size}b"))
+        else {
+            panic!()
+        };
+        assert_eq!(width.number, -0.5);
+        assert_eq!(width.unit, "pt");
+        assert_eq!(N::ord_argument(*denom)[0].symbol_text(), Some("b"));
+    }
+    for size in ["1 2pt", "1 .5pt", "1e2pt", "1. 2pt"] {
+        let input = format!(r"a\above{{{size}}}b");
+        assert!(parse(&input).is_err(), "{input}");
+    }
+}
