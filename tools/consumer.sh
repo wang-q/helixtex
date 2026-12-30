@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+tar -xzf "target/package/helixtex-$version.crate" -C "$tmp"
+for file in LICENSE LICENSE-KaTeX LICENSE-RaTeX LICENSE-Unicode NOTICE src/commands.txt; do
+    cmp "$file" "$tmp/helixtex-$version/$file"
+done
+mkdir "$tmp/src"
+printf '[package]\nname="consumer"\nversion="0.1.0"\nedition="2024"\n[dependencies]\nhelixtex={path="helixtex-%s"}\n' "$version" > "$tmp/Cargo.toml"
+touch "$tmp/src/lib.rs"
+cp -r tests "$tmp/tests"
+cargo test --manifest-path "$tmp/Cargo.toml" --offline --tests

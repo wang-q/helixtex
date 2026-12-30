@@ -1,20 +1,37 @@
-# helixtex
+# HelixTeX
 
-Parse a mathematical subset of TeX into a Rust syntax tree. The crate uses
-only the standard library. It does not load fonts, lay out formulas or run
-a TeX installation.
+Current release: unpublished
+
+HelixTeX parses a mathematical subset of TeX into a Rust syntax tree. It uses
+only the standard library. The caller handles fonts, layout and rendering.
+
+## Parse a formula
+
+For a sibling checkout, add `helixtex = { path = "../helixtex" }` to your
+Cargo dependencies. Pass the formula without surrounding dollar signs.
 
 ```rust
 use helixtex::{parse, ParseNode};
 
-let formula = parse(r"\frac{1}{\sqrt{x}}").unwrap();
-assert!(matches!(formula.as_slice(), [ParseNode::GenFrac { .. }]));
+let nodes = parse(r"\frac{1}{\sqrt{x}}").unwrap();
+assert!(matches!(nodes.as_slice(), [ParseNode::GenFrac { .. }]));
+let error = parse(r"α+\unknown").unwrap_err();
+assert!(error.contains("position 3"));
 ```
 
-Pass a formula without dollar signs. The parser checks command names against
-[src/commands.txt](src/commands.txt) before expanding built-in templates.
-Unknown commands and unsupported environments return errors. Source positions
-are byte offsets in the UTF-8 input.
+The parser checks commands before expanding built-in macros. It handles
+scripts, fractions, roots, accents, operators, scalable delimiters and
+matrix-like environments. It rejects document commands, user-defined macros,
+chemistry extensions and unrecognized commands. Positions in diagnostics
+are zero-based UTF-8 byte offsets when available.
 
-Run `cargo test -p helixtex` in the workspace or `cargo test --offline` in
-a standalone copy of this directory. See [NOTICE](NOTICE) for attribution.
+## Run locally
+
+```sh
+cargo run --locked --example parse -- '\sum_{i=1}^n i'
+cargo test --locked --offline
+```
+
+See [the guide](https://github.com/wang-q/helixtex/blob/main/docs/GUIDE.md) for syntax and error handling,
+[the command list](https://github.com/wang-q/helixtex/blob/main/src/commands.txt) for letter commands, and
+[NOTICE](https://github.com/wang-q/helixtex/blob/main/NOTICE) for attribution. HelixTeX is distributed under the MIT license.
