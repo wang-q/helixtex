@@ -1,9 +1,8 @@
 //! Source allowlist and parsing contracts. Template-only operations stay private.
+#[cfg(test)]
+use crate::package::input::COMMANDS;
 use crate::{ParseNode, ParseResult};
-use std::{
-    collections::{HashMap, HashSet},
-    sync::LazyLock,
-};
+use std::collections::HashMap;
 
 /// Context passed to function handlers.
 pub struct FunctionContext<'a, 'b> {
@@ -107,15 +106,6 @@ impl Infix {
     }
 }
 
-static COMMANDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    include_str!("commands.txt")
-        .split_once("[text]")
-        .expect("text command section")
-        .0
-        .split_ascii_whitespace()
-        .collect()
-});
-
 pub(crate) fn check(latex: &str) -> ParseResult<()> {
     let mut lexer = crate::Lexer::new(latex);
     loop {
@@ -133,9 +123,7 @@ pub(crate) fn check(latex: &str) -> ParseResult<()> {
                     token.loc,
                 ));
             }
-            "\\" | " " | "!" | "," | ":" | ";" | ">" | "#" | "$" | "%" | "&" | "_" | "{" | "}"
-            | "|" => {}
-            name if COMMANDS.contains(name) => {}
+            name if crate::package::input::allowed(name) => {}
             _ => {
                 return Err(crate::ParseError::at(
                     format!(
@@ -156,6 +144,7 @@ fn public_names_resolve_to_math_operations() {
         let word = format!("\\{name}");
         assert!(
             crate::functions::FUNCTIONS.contains_key(word.as_str())
+                || crate::package::input::command_arity(name).is_some()
                 || Infix::lookup(&word).is_some()
                 || crate::macro_expander::BUILTINS.contains_key(word.as_str())
                 || crate::symbols::get_math_symbol(&word).is_some()
@@ -183,6 +172,8 @@ fn every_public_command_parses_in_context() {
     for &name in COMMANDS.iter() {
         let command = format!(r"\{name}");
         let input = match name {
+            "ce" => r"\ce{H2O}".into(),
+            "cesplit" => r"\cesplit{{\,\ }{\0}}{N2, O2}".into(),
             "begin" | "end" => r"\begin{matrix}x\end{matrix}".into(),
             "hline" | "hdashline" => format!(r"\begin{{matrix}}{command} x\end{{matrix}}"),
             "limits" | "nolimits" => format!(r"\sum{command}_i"),
@@ -241,8 +232,14 @@ fn function_names_are_not_shadowed_by_macros() {
 fn every_text_word_is_checked_in_its_own_context() {
     use crate::{Mode, parse_fragment};
     let (_, text) = include_str!("commands.txt").split_once("[text]").unwrap();
-    for word in text.split_ascii_whitespace() {
+    for word in text
+        .split_once("[argument]")
+        .unwrap()
+        .0
+        .split_ascii_whitespace()
+    {
         let input = match word {
+            "cesplit" => r"\cesplit{{\,\ }{\0}}{N2, O2}".into(),
             "item" => r"\begin{itemize}\item A\end{itemize}".into(),
             "begin" | "end" | "hline" => r"\begin{tabular}{c}\hline A\end{tabular}".into(),
             "parbox" => r"\parbox{1em}{A}".into(),

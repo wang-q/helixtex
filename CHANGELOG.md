@@ -2,6 +2,14 @@
 
 ## Unreleased - ReleaseDate
 
+- Expand `\ce` and `\cesplit` in formulas and captions using the bundled
+  mhchem 4.10 definitions with `version=4`. Preserve original byte ranges
+  and return ordinary math nodes. Hosts can pass the argument of `\ce`
+  directly to `fragment::parse_argument`.
+- Limit the package interpreter to bundled definitions. Check source
+  commands and split replacements before evaluation and share a work
+  limit across each fragment. Include the upstream license and provenance.
+
 - Add `parse_fragment` for text and math input. Both modes parse complete
   formulas with the same grammar as `parse`. Fragments retain the original
   source, delimiter styles, formula ranges and parsed nodes. Errors refer

@@ -66,7 +66,7 @@ fn text_commands_are_scoped_and_checked_as_whole_names() {
         r"\textbf@name",
         r"\input{a}",
         r"\newcommand{\a}{b}",
-        r"\ce{H}",
+        r"\ceExtra{H}",
         r"\begin{document}",
         r"\textbf",
         r"^",
@@ -238,8 +238,8 @@ fn diagnostics_in_math_use_fragment_bytes_even_in_nested_text() {
         (Mode::Text, r"\[\mbox{if $x+\input{a}$}\]", r"\input"),
         (
             Mode::Text,
-            r"\begin{tabular}{ll}图&$a+\ce{H}$\end{tabular}",
-            r"\ce",
+            r"\begin{tabular}{ll}图&$a+\ceExtra{H}$\end{tabular}",
+            r"\ceExtra",
         ),
         (Mode::Text, r"结果 $x^a^b$", "^b"),
         (
@@ -302,7 +302,7 @@ fn the_allowlists_for_math_and_prose_are_distinct() {
     }
     for s in [
         r"\input{x}",
-        r"\ce{H}",
+        r"\ceExtra{H}",
         r"\message{x}",
         r"\newcommand{\x}{z}",
     ] {

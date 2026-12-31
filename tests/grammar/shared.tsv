@@ -142,94 +142,94 @@ atom	MathJax-src,RaTeX	\cap
 atom	MathJax-src,RaTeX	\cdot
 atom	MathJax-src,RaTeX	\cdotp
 atom	MathJax-src,RaTeX	\cdots
-!not allowed in a formula	MathJax-src,RaTeX	\ce{$K = \ce{\frac{[Hg^2+][Hg]}{[Hg2^2+]}}$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{$K = \frac{[\ce{Hg^2+}][\ce{Hg}]}{[\ce{Hg2^2+}]}$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{$V$^{4'}_{Ti}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{$n$ H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{(1/2) H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{(NH4)2S}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{0.5 H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{1/2 H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{1s^2-N}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{2 H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{2H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A + B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A - B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A -> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[$x$][$x_i$] B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[H2O] B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A ->[{text above}][{text below}] B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <- B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <--> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <-> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <<=> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <=> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A <=>> B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A = B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A \pm B}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A v B (v) -> B ^ B (^)}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A, B, C; F}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A-B=C#D}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{->}B\bond{<-}C}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{-}B\bond{=}C\bond{#}D}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{...}B\bond{....}C}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{1}B\bond{2}C\bond{3}D}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{~--}B\bond{~=}C\bond{-~-}D}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{A\bond{~}B\bond{~-}C}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{C6H5-CHO}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{CH4 + 2 $\left( \ce{O2 + 79/21 N2} \right)$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{CO2 + C -> 2 CO}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{CO3^2-_{(aq)}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{CrO4^2-}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{CuS($hP12$)}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe(CN)_{$\frac{6}{2}$}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe^n+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Fe^{II}Fe^{III}2O4}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{H+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{H2(aq)}
-!not allowed in a formula	MathJax-src,RaTeX,tex2math	\ce{H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{H^3HO}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] $\underset{\mathrm{red}}{\ce{HgI2}}$ ->[I-] $\underset{\mathrm{red}}{\ce{[Hg^{II}I4]^2-}}$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{H{}^3HO}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2 * 12 H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2*12H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{KCr(SO4)2.12H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{M^{..}_i}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{NO^*}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{NO^{(2.)-}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{NO_x}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{NaOH(aq,$\infty$)}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{O''_{i,x}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{OCO^{.-}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{SO4^2- + Ba^2+ -> BaSO4 v}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Sb2O3}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{V_{V,1}C_{C,0.8}$V$_{C,0.2}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{X_$i$^$x$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{X_{$i$}^{$x$}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{X_{{red}}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Y^99+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Y^{99+}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{ZnS($c$)}
+ordgroup	MathJax-src,RaTeX	\ce{$K = \ce{\frac{[Hg^2+][Hg]}{[Hg2^2+]}}$}
+ordgroup	MathJax-src,RaTeX	\ce{$K = \frac{[\ce{Hg^2+}][\ce{Hg}]}{[\ce{Hg2^2+}]}$}
+ordgroup	MathJax-src,RaTeX	\ce{$V$^{4'}_{Ti}}
+ordgroup	MathJax-src,RaTeX	\ce{$n$ H2O}
+ordgroup	MathJax-src,RaTeX	\ce{(1/2) H2O}
+ordgroup	MathJax-src,RaTeX	\ce{(NH4)2S}
+ordgroup	MathJax-src,RaTeX	\ce{0.5 H2O}
+ordgroup	MathJax-src,RaTeX	\ce{1/2 H2O}
+ordgroup	MathJax-src,RaTeX	\ce{1s^2-N}
+ordgroup	MathJax-src,RaTeX	\ce{2 H2O}
+ordgroup	MathJax-src,RaTeX	\ce{2H2O}
+ordgroup	MathJax-src,RaTeX	\ce{A + B}
+ordgroup	MathJax-src,RaTeX	\ce{A - B}
+ordgroup	MathJax-src,RaTeX	\ce{A -> B}
+ordgroup	MathJax-src,RaTeX	\ce{A ->[$x$][$x_i$] B}
+ordgroup	MathJax-src,RaTeX	\ce{A ->[H2O] B}
+ordgroup	MathJax-src,RaTeX	\ce{A ->[{text above}][{text below}] B}
+ordgroup	MathJax-src,RaTeX	\ce{A <- B}
+ordgroup	MathJax-src,RaTeX	\ce{A <--> B}
+ordgroup	MathJax-src,RaTeX	\ce{A <-> B}
+ordgroup	MathJax-src,RaTeX	\ce{A <<=> B}
+ordgroup	MathJax-src,RaTeX	\ce{A <=> B}
+ordgroup	MathJax-src,RaTeX	\ce{A <=>> B}
+ordgroup	MathJax-src,RaTeX	\ce{A = B}
+ordgroup	MathJax-src,RaTeX	\ce{A \pm B}
+ordgroup	MathJax-src,RaTeX	\ce{A v B (v) -> B ^ B (^)}
+!cf/unexpected-input	MathJax-src,RaTeX	\ce{A, B, C; F}
+ordgroup	MathJax-src,RaTeX	\ce{A-B=C#D}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{->}B\bond{<-}C}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{-}B\bond{=}C\bond{#}D}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{...}B\bond{....}C}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{1}B\bond{2}C\bond{3}D}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{~--}B\bond{~=}C\bond{-~-}D}
+ordgroup	MathJax-src,RaTeX	\ce{A\bond{~}B\bond{~-}C}
+ordgroup	MathJax-src,RaTeX	\ce{C6H5-CHO}
+ordgroup	MathJax-src,RaTeX	\ce{CH4 + 2 $\left( \ce{O2 + 79/21 N2} \right)$}
+ordgroup	MathJax-src,RaTeX	\ce{CO2 + C -> 2 CO}
+ordgroup	MathJax-src,RaTeX	\ce{CO3^2-_{(aq)}}
+ordgroup	MathJax-src,RaTeX	\ce{CrO4^2-}
+ordgroup	MathJax-src,RaTeX	\ce{CuS($hP12$)}
+ordgroup	MathJax-src,RaTeX	\ce{Fe(CN)_{$\frac{6}{2}$}}
+ordgroup	MathJax-src,RaTeX	\ce{Fe^n+}
+ordgroup	MathJax-src,RaTeX	\ce{Fe^{II}Fe^{III}2O4}
+ordgroup	MathJax-src,RaTeX	\ce{H+}
+ordgroup	MathJax-src,RaTeX	\ce{H2(aq)}
+ordgroup	MathJax-src,RaTeX,tex2math	\ce{H2O}
+ordgroup	MathJax-src,RaTeX	\ce{H^3HO}
+ordgroup	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] $\underset{\mathrm{red}}{\ce{HgI2}}$ ->[I-] $\underset{\mathrm{red}}{\ce{[Hg^{II}I4]^2-}}$}
+ordgroup	MathJax-src,RaTeX	\ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-}
+ordgroup	MathJax-src,RaTeX	\ce{H{}^3HO}
+ordgroup	MathJax-src,RaTeX	\ce{KCr(SO4)2 * 12 H2O}
+ordgroup	MathJax-src,RaTeX	\ce{KCr(SO4)2*12H2O}
+ordgroup	MathJax-src,RaTeX	\ce{KCr(SO4)2.12H2O}
+ordgroup	MathJax-src,RaTeX	\ce{M^{..}_i}
+ordgroup	MathJax-src,RaTeX	\ce{NO^*}
+ordgroup	MathJax-src,RaTeX	\ce{NO^{(2.)-}}
+ordgroup	MathJax-src,RaTeX	\ce{NO_x}
+ordgroup	MathJax-src,RaTeX	\ce{NaOH(aq,$\infty$)}
+!cf/unexpected-input	MathJax-src,RaTeX	\ce{O''_{i,x}}
+ordgroup	MathJax-src,RaTeX	\ce{OCO^{.-}}
+ordgroup	MathJax-src,RaTeX	\ce{SO4^2- + Ba^2+ -> BaSO4 v}
+ordgroup	MathJax-src,RaTeX	\ce{Sb2O3}
+ordgroup	MathJax-src,RaTeX	\ce{V_{V,1}C_{C,0.8}$V$_{C,0.2}}
+ordgroup	MathJax-src,RaTeX	\ce{X_$i$^$x$}
+ordgroup	MathJax-src,RaTeX	\ce{X_{$i$}^{$x$}}
+ordgroup	MathJax-src,RaTeX	\ce{X_{{red}}}
+ordgroup	MathJax-src,RaTeX	\ce{Y^99+}
+ordgroup	MathJax-src,RaTeX	\ce{Y^{99+}}
+ordgroup	MathJax-src,RaTeX	\ce{ZnS($c$)}
 !not allowed in a formula	MathJax-src,RaTeX	\ce{ZnS(\ca$c$)}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{Zn^2+ <=>[+ 2OH-][+ 2H+] $\underset{\text{amphoteres Hydroxid}}{\ce{Zn(OH)2 v}}$ <=>[+ 2OH-][+ 2H+] $\underset{\text{Hydroxozikat}}{\ce{[Zn(OH)4]^2-}}$}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{[AgCl2]-}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{[Pt(\eta^2-C2H4)Cl3]-}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{[\{(X2)3\}2]^3+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{\beta +}
+ordgroup	MathJax-src,RaTeX	\ce{Zn^2+ <=>[+ 2OH-][+ 2H+] $\underset{\text{amphoteres Hydroxid}}{\ce{Zn(OH)2 v}}$ <=>[+ 2OH-][+ 2H+] $\underset{\text{Hydroxozikat}}{\ce{[Zn(OH)4]^2-}}$}
+ordgroup	MathJax-src,RaTeX	\ce{[AgCl2]-}
+ordgroup	MathJax-src,RaTeX	\ce{[Pt(\eta^2-C2H4)Cl3]-}
+ordgroup	MathJax-src,RaTeX	\ce{[\{(X2)3\}2]^3+}
+ordgroup	MathJax-src,RaTeX	\ce{\beta +}
 !not allowed in a formula	MathJax-src,RaTeX	\ce{\ca Fe}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{\mu-Cl}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{^0_-1n-}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{^227_90Th+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{^40_18Ar + \gamma{} + \nu_e}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{^{0}_{-1}n^{-}}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{^{227}_{90}Th+}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{iPr}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{n-Pr}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{x Na(NH4)HPO4 ->[\Delta] (NaPO3)_x + x NH3 ^ + x H2O}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{{(+)}_589{-}[Co(en)3]Cl3}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{{Gluconic Acid} + H2O2}
-!not allowed in a formula	MathJax-src,RaTeX	\ce{{and others}}
+ordgroup	MathJax-src,RaTeX	\ce{\mu-Cl}
+ordgroup	MathJax-src,RaTeX	\ce{^0_-1n-}
+ordgroup	MathJax-src,RaTeX	\ce{^227_90Th+}
+ordgroup	MathJax-src,RaTeX	\ce{^40_18Ar + \gamma{} + \nu_e}
+ordgroup	MathJax-src,RaTeX	\ce{^{0}_{-1}n^{-}}
+ordgroup	MathJax-src,RaTeX	\ce{^{227}_{90}Th+}
+ordgroup	MathJax-src,RaTeX	\ce{iPr}
+ordgroup	MathJax-src,RaTeX	\ce{n-Pr}
+ordgroup	MathJax-src,RaTeX	\ce{x Na(NH4)HPO4 ->[\Delta] (NaPO3)_x + x NH3 ^ + x H2O}
+ordgroup	MathJax-src,RaTeX	\ce{{(+)}_589{-}[Co(en)3]Cl3}
+ordgroup	MathJax-src,RaTeX	\ce{{Gluconic Acid} + H2O2}
+ordgroup	MathJax-src,RaTeX	\ce{{and others}}
 !not allowed in a formula	KaTeX,RaTeX	\char"1d7d9
 !not allowed in a formula	KaTeX,RaTeX	\char"25
 !not allowed in a formula	KaTeX,RaTeX	\char'45

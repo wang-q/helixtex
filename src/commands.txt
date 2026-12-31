@@ -13,7 +13,7 @@ bigoplus bigotimes bigr bigsqcup bigstar bigtriangledown bigtriangleup biguplus 
 bigwedge binom blacklozenge blacksquare blacktriangle blacktriangledown
 blacktriangleleft blacktriangleright bm bmod bold boldsymbol bot bowtie boxdot
 boxminus boxplus boxtimes bra brace brack braket breve bull bullet bumpeq cancel cap
-cdot cdotp cdots centerdot centernot cfrac ch check chi choose circ circeq
+cdot cdotp cdots ce centerdot centernot cesplit cfrac ch check chi choose circ circeq
 circlearrowleft circlearrowright circledS circledast circledcirc circleddash cnums
 colon colonapprox coloncolon coloncolonapprox coloncolonequals coloncolonminus
 coloncolonsim coloneq coloneqq colonequals colonminus colonsim complement cong coprod
@@ -80,5 +80,8 @@ xlongequal xmapsto xrightarrow xrightequilibrium xrightharpoondown xrightharpoon
 xrightleftarrows xrightleftharpoons xtofrom xtwoheadleftarrow xtwoheadrightarrow zeta
 
 [text]
-begin emph end hline item mbox newline par parbox textasciicircum textasciitilde
+begin ce cesplit emph end hline item mbox newline par parbox textasciicircum textasciitilde
 textbackslash textbf textit textmd textnormal textrm textsf texttt textup
+
+[argument]
+bond hyphen text

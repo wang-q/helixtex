@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Keep the upstream sources and license text byte-for-byte.
+src/package/assets/lppl-1-3c.txt whitespace=-blank-at-eol,-blank-at-eof
+src/package/assets/mhchem.sty whitespace=-blank-at-eof

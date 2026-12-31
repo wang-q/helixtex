@@ -133,6 +133,29 @@ assert_eq!(error.loc.unwrap().start, input.find(r"\bad").unwrap());
 例如 `\textbf{结果 $x$}` 中的 `\textbf` 只作用于正文。要改变数学字面，在公式内写 `\mathbf{x}`。
 在数学模式中写 `\mbox` 时按[公式文字盒](COMMANDS.md#公式中的文字盒)的规则读取盒中内容。
 
+### 从宏参数取回原文
+
+[化学式](COMMANDS.md#化学式与反应方程式)在正文里可以直接写成 `\ce{H2O}`。
+独占片段时，`\ce` 或 `\cesplit` 使用 `Inherit`，与其他内容并列时用 `Inline`。
+`\ce` 对应的 `range` 只覆盖花括号里的内容。`\cesplit` 有两个参数，范围覆盖整个命令。
+在数学式内调用宏时，外层公式的范围保持不变。
+
+宿主已经单独取得 `\ce` 的参数时，直接传给 `parse_argument`。这里的命令名省去反斜杠，
+目前唯一的单参数入口是 `ce`。公式节点和错误位置都按传入的字节计数。
+
+```rust
+use helixtex::{Mode, fragment::{Part, parse_argument}, parse_fragment};
+
+let direct = parse_argument("ce", "H2O").unwrap();
+let full = parse_fragment(r"\ce{H2O}", Mode::Text).unwrap();
+for (fragment, expected) in [(&direct, 0..3), (&full, 4..7)] {
+    let [Part::Math { range, body, .. }] = fragment.parts() else { panic!() };
+    assert_eq!(range, &expected);
+    assert_eq!(&fragment.source()[range.clone()], "H2O");
+    assert_eq!(body[0].type_name(), "ordgroup");
+}
+```
+
 ### 正文命令和环境
 
 | 内容 | 写法和边界 |
@@ -197,7 +220,10 @@ assert_eq!((span.start, span.end), (2, 4));
 
 例如一行很宽、其余行很短的矩阵，按最宽行补齐后也可能超限。
 300 条竖线跨 300 行，单计竖线就有 90,000 段。盒内行内公式与外层公式共用各项上限。
-[展开预算](../src/macro_expander/budget.rs)和[语法树检查](../src/stack_safety.rs)分别计数。
+调用[宏包](COMMANDS.md#化学式与反应方程式)的公式和直接传入的参数各限 65,536 个 UTF-8 字节。
+整段输入共用 2,000,000 个宏包工作单位，计入展开、记号复制和模式匹配。
+展开后的公式再经过普通公式解析器，仍受上表限制。
+[内置宏展开预算](../src/macro_expander/budget.rs)和[语法树检查](../src/stack_safety.rs)分别计数。
 它们没有约束整个进程的内存和运行时间。接收外部输入时，宿主还应根据使用场景限制请求大小。
 
 [测试说明](TESTING.md)列出回归用例和复测方法。[发布核对](RELEASE_PLAN.md)说明怎样验证打包后的独立调用方。

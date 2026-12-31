@@ -7,3 +7,11 @@ See LICENSE-RaTeX and LICENSE-KaTeX.
 The lexer, formula parser, built-in macros and symbol tables are maintained
 here for the HelixLang subset. Latin accent data comes from Unicode
 canonical decompositions. See LICENSE-Unicode.
+
+Bundled LaTeX macros from mhchem 4.10 (2024-01-29)
+Copyright 2004-2024 Martin Hensel. LaTeX Project Public License 1.3c.
+Only mhchem.sty and lppl-1-3c.txt from the original bundle are included.
+See src/package/assets/README.md for the distribution details and
+src/package/assets/lppl-1-3c.txt for the license. The complete bundle
+is available at https://mirrors.ctan.org/macros/latex/contrib/mhchem.zip.
+HelixTeX maintains its own interpreter and output driver.

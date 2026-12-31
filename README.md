@@ -72,9 +72,14 @@ This checkout also accepts explicit columns such as
 `\begin{array}{rl}x&=4\\y&=3\end{array}` and short text boxes such as
 `\mbox{if $x>0$}` inside formulas.
 
-The parser checks commands before expanding built-in macros. Document
-commands, custom macro definitions, HTML and chemistry extensions such as
-`\ce` are outside the supported math subset.
+This checkout expands `\ce` and `\cesplit` from the bundled mhchem 4.10
+macros in text and math modes. For example, `\ce{2H2 + O2 -> 2H2O}`
+produces ordinary math nodes. A host that already has the argument can
+call `fragment::parse_argument("ce", "H2O")` to preserve its byte offsets.
+No external TeX installation is required.
+
+Input commands are checked against an allowlist. Users cannot load files
+or packages, define macros, or include document commands or HTML.
 
 `parse` returns a message on failure. When present, positions are zero-based
 UTF-8 byte offsets into the original input. For example, the backslash in
@@ -93,7 +98,10 @@ use the files in the crate archive.
 
 - [Integration guide (中文)](https://github.com/wang-q/helixtex/blob/main/docs/GUIDE.md) covers tree traversal, diagnostics and resource limits.
 - [Syntax by topic (中文)](https://github.com/wang-q/helixtex/blob/main/docs/COMMANDS.md) gives examples of scripts, operators, delimiters and arrays.
-- [Command allowlist](https://github.com/wang-q/helixtex/blob/main/src/commands.txt) lists math control words first and text control words after `[text]`.
+- [Command allowlist](https://github.com/wang-q/helixtex/blob/main/src/commands.txt) lists math commands, text commands (`[text]`) and commands local to package arguments (`[argument]`).
 - [Testing (中文)](https://github.com/wang-q/helixtex/blob/main/docs/TESTING.md) explains the reference corpus. Run `cargo test --locked --offline` without downloading the reference repositories.
 
-HelixTeX is distributed under the MIT license. See [NOTICE](https://github.com/wang-q/helixtex/blob/main/NOTICE) for attribution.
+HelixTeX code is distributed under the MIT license. The bundled
+[mhchem source](https://github.com/wang-q/helixtex/blob/main/src/package/assets/README.md)
+is distributed under the LaTeX Project Public License 1.3c.
+See [NOTICE](https://github.com/wang-q/helixtex/blob/main/NOTICE) for attribution.

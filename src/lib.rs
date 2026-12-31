@@ -5,6 +5,7 @@ pub mod fragment;
 mod functions;
 mod lexer;
 mod macro_expander;
+mod package;
 /// Formula nodes, spacing classes, style choices and array alignment.
 pub mod parse_node;
 mod parser;
@@ -65,6 +66,10 @@ pub fn parse(input: &str) -> Result<Vec<ParseNode>, String> {
 }
 
 fn parse_math(input: &str) -> ParseResult<(Vec<ParseNode>, usize)> {
+    package::input::parse_math(input, None, &mut package::Fuel::default())
+}
+
+fn parse_raw(input: &str) -> ParseResult<(Vec<ParseNode>, usize)> {
     registry::check(input)?;
     parser::parse(input)
 }
@@ -117,8 +122,8 @@ mod tests {
         }
     }
     #[test]
-    fn chemistry_extensions_are_undefined() {
-        for s in [r"\ce{H2O}", r"\pu{1 mol}", r"\tripledash"] {
+    fn unlisted_extensions_are_undefined() {
+        for s in [r"\cee{H2O}", r"\pu{1 mol}", r"\tripledash"] {
             assert!(parse(s).unwrap_err().contains("Undefined control sequence"));
         }
     }

@@ -4,7 +4,9 @@ version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 tar -xzf "target/package/helixtex-$version.crate" -C "$tmp"
-for file in LICENSE LICENSE-KaTeX LICENSE-RaTeX LICENSE-Unicode NOTICE src/commands.txt; do
+for file in LICENSE LICENSE-KaTeX LICENSE-RaTeX LICENSE-Unicode NOTICE src/commands.txt \
+    src/package/assets/README.md src/package/assets/mhchem.sty \
+    src/package/assets/helixtex.tex src/package/assets/lppl-1-3c.txt; do
     cmp "$file" "$tmp/helixtex-$version/$file"
 done
 mkdir "$tmp/src"

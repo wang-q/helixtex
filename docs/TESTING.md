@@ -10,6 +10,10 @@
 [片段测试](../tests/fragments.rs)从正文和数学两种模式解析相同的公式，逐项核对公式树、定界符样式和原文范围。
 在分组、表格和列表中放入公式时，还检查整段输入的错误位置、命令作用域和累计工作量。
 改动片段语法时，先运行 `cargo test --locked --test fragments`。
+[宏包测试](../src/package/tests.rs)先用不含化学记号的定义核对参数代入、局部赋值、条件、向前查看和记号匹配，
+再修改内存中一份 `mhchem.sty` 的箭头规则，检查结果是否随定义变化。
+[化学式测试](../tests/chem.rs)核对正文、公式和独立参数中的节点、错误位置、命令作用域和累计展开限制。
+改动宏包时先运行 `cargo test --locked --lib package::tests` 和 `cargo test --locked --test chem`。
 [位置测试](../tests/parse.rs)按原始 UTF-8 字节区间取回输入片段。
 [Unicode 测试](../tests/unicode.rs)核对组合重音的层次、上下标方向和字符顺序。
 
@@ -76,6 +80,7 @@ latex2mathml `cc118d6`、MiTeX `4a5fefb`、tex2math `6f9a213` 和 texmath `688e3
 | 命令行为 | [按功能分组的处理函数](../src/functions/mod.rs) | 检查节点字段、缺失参数和非法上下文 |
 | 表达式与分组 | [表达式循环](../src/parser.rs)、[参数](../src/parser/arguments.rs)、[上下标](../src/parser/atom.rs)、[符号](../src/parser/symbol.rs) | 检查中缀分式两侧、参数归属、嵌套上限和源码区间 |
 | 环境与换行 | [环境入口](../src/functions/environment.rs)、[行列解析](../src/environments.rs) | 核对嵌套环境结束后恢复外层范围 |
+| 随包的宏 | [入口检查](../src/package/input.rs)、[宏执行](../src/package/mod.rs)、[源位置](../src/package/positions.rs) | 用同一参数检查图注、公式和简写入口，比较分组、字形类别、命令作用域和展开限制 |
 | 模板与资源限制 | [展开器](../src/macro_expander.rs)、[模板](../src/macro_expander/template.rs)、[预算](../src/macro_expander/budget.rs) | 核对模板内部操作不可直接输入，超限后新公式仍可解析 |
 
 ## 容易漏掉的边界
@@ -100,7 +105,9 @@ latex2mathml `cc118d6`、MiTeX `4a5fefb`、tex2math `6f9a213` 和 texmath `688e3
 ## 参考源码
 
 本地的 `ref/` 由 Git 忽略。运行测试、构建和打包都无需下载这些仓库。
-对照时先核对命令清单，再按 HelixTeX 的语法树写断言。排版快照、文档命令和化学扩展不属于这里的测试范围。
+对照时先核对命令清单，再按 HelixTeX 的语法树写断言。排版快照和文档命令不属于这里的测试范围。
+MathJax 与 RaTeX 共有 88 条含 `\ce` 的输入。用 mhchem 4.10 的 `version=4` 核对这批输入时，
+84 条得到公式，两条用到了不支持的 `\ca`，另两条由宏包报告意外输入。
 
 | GitHub 仓库 | 仓库内的入口 | 适合核对的内容 |
 | --- | --- | --- |
