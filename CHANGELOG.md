@@ -2,8 +2,6 @@
 
 ## Unreleased - ReleaseDate
 
-## 0.1.1 - 2026-12-31
-
 - Expand `\ce` and `\cesplit` in formulas and captions using the bundled
   mhchem 4.10 definitions with `version=4`. Preserve original byte ranges
   and return ordinary math nodes. Hosts can pass the argument of `\ce`
