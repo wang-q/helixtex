@@ -69,8 +69,7 @@ impl Parser<'_> {
                 } else {
                     self.parse_expression(false, Some(group_end))?
                 };
-                let last_token = self.fetch()?;
-                self.expect(group_end, true)?;
+                let last_token = self.expect(group_end, true)?;
                 Ok((expression, last_token))
             })();
             let (expression, last_token) = result?;
@@ -89,7 +88,14 @@ impl Parser<'_> {
                 loc,
             }))
         } else {
-            let result = match self.parse_function(break_on_token_text, name)? {
+            // Prefer a specific argument or nested command span over its caller.
+            let function =
+                self.parse_function(break_on_token_text, name)
+                    .map_err(|mut error| {
+                        error.loc.get_or_insert_with(|| first_token.loc.clone());
+                        error
+                    })?;
+            let result = match function {
                 some @ Some(_) => some,
                 None => self.parse_symbol_inner()?,
             };

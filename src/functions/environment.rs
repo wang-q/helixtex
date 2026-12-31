@@ -49,12 +49,16 @@ fn handle_begin(
         env_name: name.clone(),
         parser: ctx.parser,
     })?;
-    ctx.parser.expect("\\end", true)?;
-    let end = environment_name(ctx.parser)?;
+    let closing = ctx.parser.expect("\\end", true)?;
+    let end = environment_name(ctx.parser).map_err(|mut error| {
+        error.loc.get_or_insert_with(|| closing.loc.clone());
+        error
+    })?;
     if end != name {
-        return Err(ParseError::msg(format!(
-            "Mismatched formula environment '{end}', expected '{name}'"
-        )));
+        return Err(ParseError::at(
+            format!("Mismatched formula environment '{end}', expected '{name}'"),
+            closing.loc,
+        ));
     }
     Ok(result)
 }

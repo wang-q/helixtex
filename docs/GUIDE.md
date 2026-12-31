@@ -111,7 +111,9 @@ assert!(matches!(formula.parts(), [Part::Math { style: MathStyle::Inherit, .. }]
 
 `Part::Math` 中的 `range` 指向整段输入中的公式正文，不含正文模式的定界符。公式内部节点的 `loc`
 相对这段正文计数。需要整段输入的位置时，将 `range.start` 加到节点区间的两端。
-错误中的 `loc` 已经指向整段输入。下一例直接用它定位反斜杠。
+错误中的 `loc` 已经指向整段输入。参数有更精确的位置时保留该位置，否则指向出错的最内层命令。
+例如 `α+x\\y` 中的非法换行从字节 4 开始。环境名不匹配时，位置指向结束命令 `\end`。
+下一例直接用错误位置找到反斜杠。
 
 ```rust
 use helixtex::{Mode, parse_fragment};

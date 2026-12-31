@@ -255,6 +255,41 @@ fn diagnostics_in_math_use_fragment_bytes_even_in_nested_text() {
 }
 
 #[test]
+fn handler_errors_point_to_the_innermost_command_in_the_original_input() {
+    for (body, command) in [
+        (r"α+x\\y", r"\\"),
+        (r"α+\hline", r"\hline"),
+        (r"α+\middle|", r"\middle"),
+        (r"α+\sqrt", r"\sqrt"),
+        (r"α+\begin{unknown}x\end{unknown}", r"\begin"),
+        (r"α+\begin{matrix}x\end{cases}", r"\end"),
+        (r"α+\begin{matrix}x\end{unknown}", r"\end"),
+        (r"α+\frac{1}{\mbox{if $x\\y$}}", r"\\"),
+        (r"α+\begin{array}{c}a&b\end{array}", "&"),
+    ] {
+        for (mode, input) in [
+            (Mode::Math, body.to_owned()),
+            (Mode::Text, format!(r"\textbf{{结果 ${body}$}}")),
+            (Mode::Text, format!(r"\[{body}\]")),
+        ] {
+            let error = parse_fragment(&input, mode).expect_err(&input);
+            let loc = error.loc.as_ref().expect(&input);
+            assert_eq!(
+                input.get(loc.start..loc.end),
+                Some(command),
+                "{input}: {error}"
+            );
+        }
+        let offset = body.find(command).unwrap();
+        let message = helixtex::parse(body).expect_err(body);
+        assert!(
+            message.contains(&format!("position {offset}:")),
+            "{body}: {message}"
+        );
+    }
+}
+
+#[test]
 fn the_allowlists_for_math_and_prose_are_distinct() {
     for s in [
         r"\textbf{x}",

@@ -9,7 +9,8 @@
 - Parse scoped text styles, paragraph breaks, boxes, `tabular`, `itemize`
   and `enumerate`. Check text and math commands in their own contexts and
   limit the combined work of formulas and table rules.
-
+- Point formula errors without a more specific span at the innermost
+  command. Report mismatched environments at the closing `\end`.
 - Parse `array` with `l`, `c`, `r` columns, repeated vertical rules, horizontal
   rules and signed row gaps. Report invalid preamble tokens and excess
   cells at their original UTF-8 offsets. Count repeated rules in the

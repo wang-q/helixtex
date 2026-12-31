@@ -53,7 +53,7 @@ impl<'a> Parser<'a> {
     }
 
     /// Expect the next token to have the given text, consuming it.
-    pub fn expect(&mut self, text: &str, do_consume: bool) -> ParseResult<()> {
+    pub fn expect(&mut self, text: &str, do_consume: bool) -> ParseResult<Token> {
         let tok = self.fetch()?;
         if tok.text != text {
             return Err(ParseError::new(
@@ -64,7 +64,7 @@ impl<'a> Parser<'a> {
         if do_consume {
             self.consume();
         }
-        Ok(())
+        Ok(tok)
     }
 
     /// Consume spaces in math mode.
