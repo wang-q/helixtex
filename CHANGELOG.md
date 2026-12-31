@@ -2,6 +2,14 @@
 
 ## Unreleased - ReleaseDate
 
+- Add `parse_fragment` for text and math input. Both modes parse complete
+  formulas with the same grammar as `parse`. Fragments retain the original
+  source, delimiter styles, formula ranges and parsed nodes. Errors refer
+  to UTF-8 bytes in the entire fragment.
+- Parse scoped text styles, paragraph breaks, boxes, `tabular`, `itemize`
+  and `enumerate`. Check text and math commands in their own contexts and
+  limit the combined work of formulas and table rules.
+
 - Parse `array` with `l`, `c`, `r` columns, repeated vertical rules, horizontal
   rules and signed row gaps. Report invalid preamble tokens and excess
   cells at their original UTF-8 offsets. Count repeated rules in the

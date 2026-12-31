@@ -78,3 +78,7 @@ xLeftrightarrow xRightarrow xcancel xhookleftarrow xhookrightarrow xi xleftarrow
 xleftequilibrium xleftharpoondown xleftharpoonup xleftrightarrow xleftrightharpoons
 xlongequal xmapsto xrightarrow xrightequilibrium xrightharpoondown xrightharpoonup
 xrightleftarrows xrightleftharpoons xtofrom xtwoheadleftarrow xtwoheadrightarrow zeta
+
+[text]
+begin emph end hline item mbox newline par parbox textasciicircum textasciitilde
+textbackslash textbf textit textmd textnormal textrm textsf texttt textup

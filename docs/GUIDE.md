@@ -1,7 +1,8 @@
-# 在 Rust 中解析数学公式
+# 在 Rust 中解析公式和图注
 
-`helixtex::parse` 每次接收一条公式，返回 `Result<Vec<ParseNode>, String>`。
-调用方从文档中取出公式，决定字号、字体、颜色和绘制位置。
+`helixtex::parse` 接收一条公式，返回 `Result<Vec<ParseNode>, String>`。
+本仓库的开发版还提供 `parse_fragment`，接收[图注或公式](#解析图注和公式)，保留原文和结构化的诊断。
+调用方决定字号、字体、颜色和绘制位置。
 查公式写法见[按用途查命令](COMMANDS.md)，查具体名称见[字母命令清单](../src/commands.txt)。
 
 ## 第一次调用
@@ -11,7 +12,7 @@
 | 来源 | 安装命令 |
 | --- | --- |
 | GitHub 主分支 | `cargo add helixtex --git https://github.com/wang-q/helixtex.git` |
-| crates.io 正式版（发布后可用） | `cargo add helixtex` |
+| crates.io 正式版 | `cargo add helixtex` |
 | 与调用方项目相邻的源码目录 | `cargo add helixtex --path ../helixtex` |
 
 [README 示例](../README.md#parse-a-formula)可以直接保存为调用方的 `src/main.rs`，运行 `cargo run`。
@@ -85,6 +86,69 @@ assert!(matches!(denom.as_ref(), N::OrdGroup { body, .. }
 `Array.body` 每一行只含实际写出的单元格。`a&` 有两个单元格，`a` 只有一个。
 `row_gaps` 依次对应各次换行。`hlines_before_row` 比行数多一项，末项存放底部的横线，
 其中 `false` 表示实线，`true` 表示虚线。每个 `AlignType::Separator` 都占一个位置，连续的竖线要分别处理。
+
+## 解析图注和公式
+
+`parse_fragment(input, mode)` 返回 `ParseResult<fragment::Fragment>`。图注用 `Mode::Text`，
+公式正文用 `Mode::Math`。两种入口读到的数学节点和 `parse` 的返回值相同。
+`Fragment::source()` 保留整段输入，`mode()` 给出初始模式，`parts()` 按原文顺序借出各部分。
+
+```rust
+use helixtex::{Mode, ParseNode, fragment::{MathStyle, Part}, parse_fragment};
+
+let label = parse_fragment(r"面积 $\pi r^2$。", Mode::Text).unwrap();
+let [Part::Text(title), Part::Math { range, style, body }, Part::Text(_)] = label.parts()
+else { panic!("Expected an inline formula") };
+assert_eq!(title, "面积 ");
+assert_eq!(*style, MathStyle::Inline);
+assert!(matches!(body[1], ParseNode::SupSub { .. }));
+let expression = &label.source()[range.clone()];
+assert_eq!(expression, r"\pi r^2");
+
+let formula = parse_fragment(expression, Mode::Math).unwrap();
+assert!(matches!(formula.parts(), [Part::Math { style: MathStyle::Inherit, .. }]));
+```
+
+`Part::Math` 中的 `range` 指向整段输入中的公式正文，不含正文模式的定界符。公式内部节点的 `loc`
+相对这段正文计数。需要整段输入的位置时，将 `range.start` 加到节点区间的两端。
+错误中的 `loc` 已经指向整段输入。下一例直接用它定位反斜杠。
+
+```rust
+use helixtex::{Mode, parse_fragment};
+
+let input = r"结果 $\alpha+\bad$";
+let error = parse_fragment(input, Mode::Text).unwrap_err();
+assert_eq!(error.loc.unwrap().start, input.find(r"\bad").unwrap());
+```
+
+| 输入 | 公式样式 | 约束 |
+| --- | --- | --- |
+| 数学模式 `x^2` | `Inherit` | 调用方选择行内或行间样式 |
+| 正文模式 `$x^2$` 或 `\(x^2\)` | `Inline` | 可以在正文中穿插多次，公式不能为空 |
+| 正文模式 `\[x^2\]` | `Display` | 整个片段只有这一条公式，前后可有空白和注释 |
+
+正文里的 `$$…$$` 会报错。正文与数学模式按各自的[命令表](../src/commands.txt)解析。
+例如 `\textbf{结果 $x$}` 中的 `\textbf` 只作用于正文。要改变数学字面，在公式内写 `\mathbf{x}`。
+在数学模式中写 `\mbox` 时按[公式文字盒](COMMANDS.md#公式中的文字盒)的规则读取盒中内容。
+
+### 正文命令和环境
+
+| 内容 | 写法和边界 |
+| --- | --- |
+| 字重和斜体 | `\textbf{…}`、`\textmd{…}`、`\textit{…}`、`\textup{…}`、`\emph{…}`，作用到本组结束 |
+| 字族 | `\textrm{…}`、`\textsf{…}`、`\texttt{…}`，`\textnormal{…}` 恢复初始字族的正常切面 |
+| 特殊字符 | `\$`、`\%`、`\#`、`\&`、`\_`、`\{`、`\}`、`\textbackslash`、`\textasciicircum`、`\textasciitilde` |
+| 空白 | 连续空白合为一个空格。`\ ` 显式留空，`~` 表示不换行空格。`%` 注释到行尾 |
+| 换行与分段 | `\\`、`\\[2pt]`、`\newline` 换行，空行或 `\par` 分段 |
+| 盒子 | `\mbox{A B}` 保留首尾空格。`\parbox[t]{6em}{A B}` 的宽度须为正数 |
+| 表格 | `\begin{tabular}{lr}A&$x$\\B&$y$\end{tabular}`。`l`、`c`、`r` 指定列对齐，用竖线分列、`\hline` 标出横线 |
+| 列表 | `itemize` 或 `enumerate` 环境中每项以 `\item` 开始，至少一项。自定义项目标签会报错 |
+
+`\parbox` 和 `tabular` 可选 `[t]`、`[c]` 或 `[b]` 指定基线，默认居中。
+长度保留数值与单位，允许 `em`、`pt`、`bp`、`mm`、`cm`、`in`。调用方换算长度、折行和排版。
+正文模式最多接收 65,536 个 UTF-8 字节，分组和环境最多嵌套 32 层。
+命令、公式、分组、表格列、行、单元格和列表项等共用 4,096 个结构计数。
+各条公式的排版工作量与表格线合计不超过 65,536。公式内部的限制见[每条公式的资源限制](#每条公式的资源限制)。
 
 ## 定位源码和诊断
 

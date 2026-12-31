@@ -109,11 +109,14 @@ impl Infix {
 
 static COMMANDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     include_str!("commands.txt")
+        .split_once("[text]")
+        .expect("text command section")
+        .0
         .split_ascii_whitespace()
         .collect()
 });
 
-pub(crate) fn check(latex: &str) -> Result<(), String> {
+pub(crate) fn check(latex: &str) -> ParseResult<()> {
     let mut lexer = crate::Lexer::new(latex);
     loop {
         let token = lexer.next_span();
@@ -124,14 +127,22 @@ pub(crate) fn check(latex: &str) -> Result<(), String> {
             continue;
         };
         match command {
-            "cr" => return Err(crate::environments::LINE_BREAK_ERROR.into()),
+            "cr" => {
+                return Err(crate::ParseError::at(
+                    crate::environments::LINE_BREAK_ERROR,
+                    token.loc,
+                ));
+            }
             "\\" | " " | "!" | "," | ":" | ";" | ">" | "#" | "$" | "%" | "&" | "_" | "{" | "}"
             | "|" => {}
             name if COMMANDS.contains(name) => {}
             _ => {
-                return Err(format!(
-                    "Undefined control sequence at position {}: `{}` is not allowed in a formula",
-                    token.loc.start, token.text
+                return Err(crate::ParseError::at(
+                    format!(
+                        "Undefined control sequence: `{}` is not allowed in a formula",
+                        token.text
+                    ),
+                    token.loc,
                 ));
             }
         }
@@ -202,7 +213,14 @@ fn every_public_command_parses_in_context() {
             },
         };
         match crate::parse(&input) {
-            Ok(nodes) if !nodes.is_empty() => (),
+            Ok(nodes) if !nodes.is_empty() => {
+                let wrapped = format!(r"\[{input}\]");
+                let f = crate::parse_fragment(&wrapped, crate::Mode::Text).expect(&input);
+                let [crate::fragment::Part::Math { body, .. }] = f.parts() else {
+                    panic!("{input}: {f:?}")
+                };
+                assert_eq!(format!("{body:?}"), format!("{nodes:?}"), "{input}");
+            }
             result => failures.push((input, result)),
         }
     }
@@ -217,4 +235,24 @@ fn function_names_are_not_shadowed_by_macros() {
         .collect();
     duplicates.sort_unstable();
     assert!(duplicates.is_empty(), "{duplicates:?}");
+}
+
+#[test]
+fn every_text_word_is_checked_in_its_own_context() {
+    use crate::{Mode, parse_fragment};
+    let (_, text) = include_str!("commands.txt").split_once("[text]").unwrap();
+    for word in text.split_ascii_whitespace() {
+        let input = match word {
+            "item" => r"\begin{itemize}\item A\end{itemize}".into(),
+            "begin" | "end" | "hline" => r"\begin{tabular}{c}\hline A\end{tabular}".into(),
+            "parbox" => r"\parbox{1em}{A}".into(),
+            "par" | "newline" => format!(r"A\{word} B"),
+            "textbackslash" | "textasciicircum" | "textasciitilde" => format!(r"\{word}"),
+            _ => format!(r"\{word}{{A}}"),
+        };
+        parse_fragment(&input, Mode::Text).unwrap_or_else(|e| panic!("{input}: {e}"));
+        if !COMMANDS.contains(word) {
+            assert!(crate::parse(&input).is_err(), "{word}");
+        }
+    }
 }

@@ -1,6 +1,6 @@
 # 按用途查公式写法
 
-[字母命令清单](../src/commands.txt)按名称排列，省略开头的反斜杠。
+[字母命令清单](../src/commands.txt)先列数学命令，`[text]` 之后列正文命令。命令名省略开头的反斜杠。
 本页按用途给出常用写法。每个示例都是一条可直接传给 `parse` 的公式。
 读取返回值见[接入指南](GUIDE.md)。
 
@@ -90,6 +90,7 @@
 
 ## 支持范围
 
-公式以外的正文、颜色和链接由调用方处理。`\text`、`\color`、`\href`、
-`\newcommand`、`\ce` 和 `\pu` 不在白名单中。`tabular`、`align` 和 `subarray`
-也不在[环境表](../src/environments.rs)中。多行等式可用 `aligned`，单列多行下标可用 `\substack`。
+本页列出数学模式的用法。`\text`、`\color`、`\href`、`\newcommand`、`\ce` 和 `\pu` 不在数学命令表中。
+`tabular`、`align` 和 `subarray` 也不在[数学环境表](../src/environments.rs)中。
+多行等式可用 `aligned`，单列多行下标可用 `\substack`。
+带正文和 `tabular` 的图注从[正文模式](GUIDE.md#解析图注和公式)开始，正文中的公式仍按本页规则解析。

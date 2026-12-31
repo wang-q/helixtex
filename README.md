@@ -2,9 +2,9 @@
 
 Current release: 0.1.0
 
-HelixTeX parses one mathematical TeX formula into an owned Rust syntax tree.
-It uses only the standard library. The caller chooses fonts, lays out the
-formula and draws it.
+HelixTeX parses TeX formulas and self-contained LaTeX fragments into owned
+Rust syntax trees. It uses only the standard library. The caller chooses
+fonts, lays out the content and draws it.
 
 ## Install
 
@@ -45,9 +45,22 @@ To inspect the full tree from the HelixTeX checkout, run this in a POSIX shell.
 cargo run --locked --example parse -- '\frac{a_i}{\sqrt{b}}'
 ```
 
-## Input and errors
+## Parse a caption
 
-Pass the formula body directly. The parser also accepts a single outer
+This checkout adds `parse_fragment`. Start in `Mode::Text` for a caption
+such as `Area $\pi r^2$` or in `Mode::Math` for the formula body `\pi r^2`.
+Both inputs produce the same formula nodes. The fragment also keeps the
+source, each formula's byte range and the style selected by its delimiters.
+
+Text mode accepts font changes, paragraphs, boxes, tables and lists.
+Use `$…$` or `\(…\)` for inline math. A single `\[…\]` occupies the entire
+fragment. Errors carry byte positions in the whole input. See the
+[fragment examples](https://github.com/wang-q/helixtex/blob/main/docs/GUIDE.md#解析图注和公式)
+for a traversal and a diagnostic.
+
+## Formula input and errors
+
+For `parse`, pass the formula body directly. The parser also accepts a single outer
 `$…$` or `$$…$$` pair. Use `\displaystyle` to request display style.
 
 Fractions, roots, scripts, accents, operators, scalable delimiters,
@@ -80,7 +93,7 @@ use the files in the crate archive.
 
 - [Integration guide (中文)](https://github.com/wang-q/helixtex/blob/main/docs/GUIDE.md) covers tree traversal, diagnostics and resource limits.
 - [Syntax by topic (中文)](https://github.com/wang-q/helixtex/blob/main/docs/COMMANDS.md) gives examples of scripts, operators, delimiters and arrays.
-- [Command allowlist](https://github.com/wang-q/helixtex/blob/main/src/commands.txt) lists public control words without the leading backslash.
+- [Command allowlist](https://github.com/wang-q/helixtex/blob/main/src/commands.txt) lists math control words first and text control words after `[text]`.
 - [Testing (中文)](https://github.com/wang-q/helixtex/blob/main/docs/TESTING.md) explains the reference corpus. Run `cargo test --locked --offline` without downloading the reference repositories.
 
 HelixTeX is distributed under the MIT license. See [NOTICE](https://github.com/wang-q/helixtex/blob/main/NOTICE) for attribution.

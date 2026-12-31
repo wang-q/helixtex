@@ -1,4 +1,5 @@
 use super::{N, parse};
+use helixtex::{Mode, fragment::Part, parse_fragment};
 use std::collections::BTreeSet;
 
 #[test]
@@ -20,12 +21,34 @@ fn shared_reference_inputs_match_the_math_subset() {
             .replace('␊', "\n")
             .replace('␉', "\t");
         let result = parse(&input);
+        let bare = parse_fragment(&input, Mode::Math);
         if let Some(reason) = expected.strip_prefix('!') {
             let error = result.expect_err(row);
             assert!(error.contains(reason), "{row}: {error}");
+            let detail = bare.expect_err(row);
+            assert!(detail.to_string().contains(reason), "{row}: {detail}");
         } else {
             let nodes = result.unwrap_or_else(|error| panic!("{row}: {error}"));
             let shape = nodes.iter().map(N::type_name).collect::<Vec<_>>().join(",");
+            let check = |fragment: helixtex::fragment::Fragment| {
+                let [Part::Math { body, .. }] = fragment.parts() else {
+                    panic!("{row}: {fragment:?}")
+                };
+                assert!(
+                    nodes
+                        .iter()
+                        .map(N::type_name)
+                        .eq(body.iter().map(N::type_name)),
+                    "{row}"
+                );
+            };
+            check(bare.expect(row));
+            // A literal dollar is itself a delimiter. A final comment must
+            // end before the closing delimiter can be read.
+            if !nodes.is_empty() && !input.contains('$') {
+                let wrapped = format!("${input}\n$");
+                check(parse_fragment(&wrapped, Mode::Text).expect(row));
+            }
             assert_eq!(
                 if nodes.is_empty() { "empty" } else { &shape },
                 expected,

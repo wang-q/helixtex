@@ -63,7 +63,7 @@ impl Drop for DepthGuard {
 pub(crate) fn validate_parse_nodes(
     nodes: &[ParseNode],
     limit: usize,
-) -> crate::error::ParseResult<()> {
+) -> crate::error::ParseResult<usize> {
     let (depth, work) = analyze_nodes(nodes)?;
     if depth > limit {
         return Err(crate::error::ParseError::recursion_limit_exceeded());
@@ -73,7 +73,7 @@ pub(crate) fn validate_parse_nodes(
             "Layout resource limit exceeded",
         ));
     }
-    Ok(())
+    Ok(work)
 }
 
 fn analyze_nodes(nodes: &[ParseNode]) -> crate::ParseResult<(usize, usize)> {

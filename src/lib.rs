@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 mod environments;
 mod error;
+pub mod fragment;
 mod functions;
 mod lexer;
 mod macro_expander;
@@ -15,6 +16,19 @@ mod token;
 mod unicode;
 
 pub use error::{ParseError, ParseResult};
+/// Parse a fragment starting in text or math mode.
+///
+/// ```
+/// use helixtex::{parse_fragment, Mode, fragment::Part};
+/// let caption = parse_fragment(r"Area $\pi r^2$", Mode::Text)?;
+/// let [Part::Text(_), Part::Math { range, body, .. }] = caption.parts() else {
+///     panic!("Expected a label and a formula");
+/// };
+/// assert_eq!(&caption.source()[range.clone()], r"\pi r^2");
+/// assert_eq!(body.len(), 2);
+/// # Ok::<(), helixtex::ParseError>(())
+/// ```
+pub use fragment::parse as parse_fragment;
 use lexer::Lexer;
 pub use parse_node::{Mode, ParseNode};
 pub use token::{SourceLocation, Token};
@@ -45,8 +59,14 @@ pub use token::{SourceLocation, Token};
 /// # Ok::<(), String>(())
 /// ```
 pub fn parse(input: &str) -> Result<Vec<ParseNode>, String> {
+    parse_math(input)
+        .map(|(nodes, _)| nodes)
+        .map_err(|e| format!("Cannot typeset this formula: {e}"))
+}
+
+fn parse_math(input: &str) -> ParseResult<(Vec<ParseNode>, usize)> {
     registry::check(input)?;
-    parser::parse(input).map_err(|e| format!("Cannot typeset this formula: {e}"))
+    parser::parse(input)
 }
 
 #[cfg(test)]

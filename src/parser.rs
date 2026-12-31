@@ -88,12 +88,12 @@ impl<'a> Parser<'a> {
     // ── Main parse entry ────────────────────────────────────────────────
 
     /// Parse the entire input and return the AST.
-    pub fn parse(&mut self) -> ParseResult<Vec<ParseNode>> {
+    pub fn parse(&mut self) -> ParseResult<(Vec<ParseNode>, usize)> {
         // The root expression does not consume an input nesting level.
         let nodes = self.parse_expression_impl(false, None)?;
         self.expect("EOF", true)?;
-        validate_parse_nodes(&nodes, MAX_INPUT_DEPTH)?;
-        Ok(nodes)
+        let work = validate_parse_nodes(&nodes, MAX_INPUT_DEPTH)?;
+        Ok((nodes, work))
     }
 
     // ── Expression parsing ──────────────────────────────────────────────
@@ -286,6 +286,6 @@ fn join_ligature(previous: Option<&mut ParseNode>, next: &ParseNode) -> bool {
 }
 
 /// Convenience function: parse a LaTeX string and return the AST.
-pub fn parse(input: &str) -> ParseResult<Vec<ParseNode>> {
+pub fn parse(input: &str) -> ParseResult<(Vec<ParseNode>, usize)> {
     Parser::new(input).parse()
 }
