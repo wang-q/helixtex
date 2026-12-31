@@ -1,6 +1,6 @@
 # HelixTeX
 
-Current release: 0.1.0
+Current release: 0.1.1
 
 HelixTeX parses TeX formulas and self-contained LaTeX fragments into owned
 Rust syntax trees. It uses only the standard library. The caller chooses
