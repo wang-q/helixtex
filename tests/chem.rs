@@ -181,6 +181,108 @@ fn shorthand_and_text_command_keep_relative_source_spans() {
 }
 
 #[test]
+fn charges_and_reaction_labels_retain_their_own_input_bytes() {
+    fn collect(node: &N, source: &str, offsets: &mut Vec<usize>) {
+        match node {
+            N::OrdGroup { body, loc, .. } => {
+                let start = offsets.len();
+                for child in body {
+                    collect(child, source, offsets);
+                }
+                if let Some(loc) = loc {
+                    assert!(
+                        offsets[start..]
+                            .iter()
+                            .all(|&at| (loc.start..loc.end).contains(&at)),
+                        "{source} at {loc:?}"
+                    );
+                }
+            }
+            N::Font { body, .. } | N::Smash { body, .. } | N::Lap { body, .. } => {
+                collect(body, source, offsets)
+            }
+            N::SupSub { base, sup, sub, .. } => {
+                for child in [base, sup, sub].into_iter().flatten() {
+                    collect(child, source, offsets);
+                }
+            }
+            N::XArrow { body, below, .. } => {
+                collect(body, source, offsets);
+                if let Some(child) = below {
+                    collect(child, source, offsets);
+                }
+            }
+            N::Phantom { .. } => {}
+            N::VPhantom { body, .. } => {
+                // Placeholder glyphs belong to the invocation, not to a sign.
+                let N::OrdGroup { body, .. } = body.as_ref() else {
+                    panic!("{body:?}")
+                };
+                let (N::MathOrd { loc: Some(loc), .. } | N::TextOrd { loc: Some(loc), .. }) =
+                    &body[0]
+                else {
+                    panic!("{body:?}")
+                };
+                assert_eq!(&source[loc.start..loc.end], source);
+            }
+            N::MathOrd { text, loc, .. }
+            | N::TextOrd { text, loc, .. }
+            | N::Atom { text, loc, .. } => {
+                let loc = loc.as_ref().unwrap();
+                assert_eq!(&source[loc.start..loc.end], text, "{source} at {loc:?}");
+                offsets.push(loc.start);
+            }
+            _ => panic!("{node:?}"),
+        }
+    }
+
+    for (input, expected) in [
+        ("Cl-", &[0, 1, 2][..]),
+        ("^{0}_{-1}n^{-}", &[2, 6, 7, 9, 12]),
+        ("CrO4^2-", &[0, 1, 2, 3, 5, 6]),
+        ("SO4^{2-}", &[0, 1, 2, 5, 6]),
+        ("Ag+ + Cl- -> AgCl", &[0, 1, 2, 4, 6, 7, 8, 13, 14, 15, 16]),
+        (
+            "Cl- ->[Cl-][Cl-] Cl-",
+            &[0, 1, 2, 7, 8, 9, 12, 13, 14, 17, 18, 19],
+        ),
+        (r"A ->[\delta][$k_{-1}$] B", &[0, 5, 14, 17, 18, 23]),
+        (r"A ->[{$\ce{I-}$}][\delta] B", &[0, 11, 12, 18, 26]),
+        (r"Cl- ->[\delta][\delta] I-", &[0, 1, 2, 7, 15, 23, 24]),
+        ("A ->[{热}][OH-] B", &[0, 6, 12, 13, 14, 17]),
+    ] {
+        let arg = helixtex::fragment::parse_argument("ce", input).unwrap();
+        let caption = parse_fragment(&format!(r"图 \ce{{{input}}}"), Mode::Text).unwrap();
+        let formula = parse_fragment(&format!(r"\ce{{{input}}}"), Mode::Math).unwrap();
+        for fragment in [arg, caption, formula] {
+            let Some(Part::Math { body, range, .. }) = fragment.parts().last() else {
+                panic!("{fragment:?}")
+            };
+            let source = &fragment.source()[range.clone()];
+            let mut offsets = Vec::new();
+            for node in body {
+                collect(node, source, &mut offsets);
+            }
+            let start = source.find(input).unwrap();
+            assert_eq!(
+                offsets,
+                expected.iter().map(|n| start + n).collect::<Vec<_>>(),
+                "{source}"
+            );
+        }
+    }
+}
+
+#[test]
+fn package_diagnostics_only_quote_input_tokens() {
+    let input = r"α+\ce{A, B, C; F}";
+    let err = parse_fragment(input, Mode::Math).unwrap_err();
+    assert_eq!(err.message, "mhchem error (cf/unexpected-input)");
+    let loc = err.loc.unwrap();
+    assert_eq!(&input[loc.start..loc.end], ";");
+}
+
+#[test]
 fn split_rules_and_alignment_use_the_package_definition() {
     for source in [
         r"\cesplit{{\,\ }{\0}}{N2, O2, CO2}",

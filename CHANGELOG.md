@@ -6,6 +6,8 @@
   mhchem 4.10 definitions with `version=4`. Preserve original byte ranges
   and return ordinary math nodes. Hosts can pass the argument of `\ce`
   directly to `fragment::parse_argument`.
+- Keep separate byte ranges for charge signs and reaction operators in
+  `\ce`, including repeated ions in the labels above and below an arrow.
 - Limit the package interpreter to bundled definitions. Check source
   commands and split replacements before evaluation and share a work
   limit across each fragment. Include the upstream license and provenance.
